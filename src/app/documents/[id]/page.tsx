@@ -54,7 +54,7 @@ export default function DocumentDetailPage() {
     );
   }
 
-  const metadata: Array<{ label: string; field: ProvenanceField<string> }> = [
+  const metadata: Array<{ label: string; field: ProvenanceField<string | null> }> = [
     { label: d.document.programme, field: { value: programmeLabel(doc.programmeFamily.value, d), provenance: doc.programmeFamily.provenance } },
     { label: d.document.level, field: doc.level },
     { label: d.document.declaredSemester, field: doc.declaredSemester },

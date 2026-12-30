@@ -6,53 +6,298 @@
       "fileName": "SYNTHETIC_Algebre_Example.pdf",
       "programmeFamily": "preparatory",
       "level": "SYNTHETIC_CPI2",
+      "academicYear": "2025-2026",
       "driveFolderSemester": "SYNTHETIC_Semestre1",
-      "pdfDeclaredSemester": "SYNTHETIC_SEM3",
+      "pdfDeclaredSemester": "SYNTHETIC_S1",
       "subject": "SYNTHETIC_Algèbre 3",
       "assessment": "SYNTHETIC_DS",
-      "versionHash": "synthetic-sha256-not-a-real-hash",
+      "driveFolderPath": "SYNTHETIC / Preparatory / SYNTHETIC_Semestre1",
+      "pageCount": 1,
+      "lastIndexedAt": "2026-12-01T09:30:00.000Z",
+      "sourceAvailable": true,
       "rows": [
-        {
-          "page": 1,
-          "row": 1,
-          "matricule": "TEST0001",
-          "gradeRaw": "12,50",
-          "gradeKind": "numeric",
-          "reviewStatus": "approved"
-        },
-        {
-          "page": 1,
-          "row": 2,
-          "matricule": "TEST0002",
-          "gradeRaw": "ABS",
-          "gradeKind": "absence",
-          "reviewStatus": "approved"
-        },
-        {
-          "page": 1,
-          "row": 3,
-          "matricule": "TEST0003",
-          "gradeRaw": "0",
-          "gradeKind": "numeric",
-          "reviewStatus": "approved"
-        },
-        {
-          "page": 1,
-          "row": 4,
-          "matricule": "TEST0004",
-          "gradeRaw": "",
-          "gradeKind": "blank",
-          "reviewStatus": "needs_review"
-        },
-        {
-          "page": 1,
-          "row": 5,
-          "matricule": "TEST0005",
-          "gradeRaw": "-",
-          "gradeKind": "dash",
-          "reviewStatus": "needs_review"
-        }
+        { "page": 1, "row": 1, "gradeRaw": "12,50", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 2, "gradeRaw": "ABS", "gradeKind": "absence", "reviewStatus": "approved" },
+        { "page": 1, "row": 3, "gradeRaw": "0", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 4, "gradeRaw": "", "gradeKind": "blank", "reviewStatus": "needs_review" },
+        { "page": 1, "row": 5, "gradeRaw": "-", "gradeKind": "dash", "reviewStatus": "needs_review" }
       ]
+    },
+    {
+      "documentId": "synthetic-doc-002",
+      "fileName": "SYNTHETIC_Physique_Example.pdf",
+      "programmeFamily": "preparatory",
+      "level": "SYNTHETIC_CPI2",
+      "academicYear": "2025-2026",
+      "driveFolderSemester": "SYNTHETIC_Semestre1",
+      "pdfDeclaredSemester": "SYNTHETIC_S1",
+      "subject": "SYNTHETIC_Physique 1",
+      "assessment": "SYNTHETIC_Examen",
+      "driveFolderPath": "SYNTHETIC / Preparatory / SYNTHETIC_Semestre1",
+      "pageCount": 1,
+      "lastIndexedAt": null,
+      "sourceAvailable": true,
+      "rows": [
+        { "page": 1, "row": 1, "gradeRaw": "14", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 2, "gradeRaw": "9,5", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 3, "gradeRaw": "ABS", "gradeKind": "absence", "reviewStatus": "approved" },
+        { "page": 1, "row": 4, "gradeRaw": "11", "gradeKind": "numeric", "reviewStatus": "approved" }
+      ]
+    },
+    {
+      "documentId": "synthetic-doc-003",
+      "fileName": "SYNTHETIC_Analyse_Example.pdf",
+      "programmeFamily": "licence",
+      "level": "SYNTHETIC_L1",
+      "academicYear": "2025-2026",
+      "driveFolderSemester": "SYNTHETIC_Semestre1",
+      "pdfDeclaredSemester": "SYNTHETIC_S1",
+      "subject": "SYNTHETIC_Analyse 1",
+      "assessment": "SYNTHETIC_DS",
+      "driveFolderPath": "SYNTHETIC / Licence / SYNTHETIC_Semestre1",
+      "pageCount": 2,
+      "lastIndexedAt": null,
+      "sourceAvailable": true,
+      "rows": [
+        { "page": 1, "row": 1, "gradeRaw": "8", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 2, "gradeRaw": "12", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 3, "gradeRaw": "6,5", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 2, "row": 1, "gradeRaw": "ABS", "gradeKind": "absence", "reviewStatus": "approved" },
+        { "page": 2, "row": 2, "gradeRaw": "0", "gradeKind": "numeric", "reviewStatus": "approved" }
+      ]
+    },
+    {
+      "documentId": "synthetic-doc-004",
+      "fileName": "SYNTHETIC_Maths_discretes_Example.pdf",
+      "programmeFamily": "licence",
+      "level": "SYNTHETIC_L1",
+      "academicYear": "2025-2026",
+      "driveFolderSemester": "SYNTHETIC_Semestre1",
+      "pdfDeclaredSemester": "SYNTHETIC_S1",
+      "subject": "SYNTHETIC_Mathématiques discrètes",
+      "assessment": "SYNTHETIC_TP",
+      "driveFolderPath": "SYNTHETIC / Licence / SYNTHETIC_Semestre1",
+      "pageCount": 1,
+      "lastIndexedAt": null,
+      "sourceAvailable": true,
+      "rows": [
+        { "page": 1, "row": 1, "gradeRaw": "15", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 2, "gradeRaw": "10", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 3, "gradeRaw": "7", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 4, "gradeRaw": "9", "gradeKind": "numeric", "reviewStatus": "approved" }
+      ]
+    },
+    {
+      "documentId": "synthetic-doc-005",
+      "fileName": "SYNTHETIC_Reseaux_Example.pdf",
+      "programmeFamily": "engineering",
+      "level": "SYNTHETIC_ING1",
+      "academicYear": "2024-2025",
+      "driveFolderSemester": "SYNTHETIC_Semestre2",
+      "pdfDeclaredSemester": "SYNTHETIC_S2",
+      "subject": "SYNTHETIC_Réseaux",
+      "assessment": "SYNTHETIC_Examen",
+      "driveFolderPath": "SYNTHETIC / Engineering / SYNTHETIC_Semestre2",
+      "pageCount": 1,
+      "lastIndexedAt": null,
+      "sourceAvailable": true,
+      "rows": [
+        { "page": 1, "row": 1, "gradeRaw": "13", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 2, "gradeRaw": "8,5", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 3, "gradeRaw": "ABS", "gradeKind": "absence", "reviewStatus": "approved" },
+        { "page": 1, "row": 4, "gradeRaw": "12", "gradeKind": "numeric", "reviewStatus": "approved" }
+      ]
+    },
+    {
+      "documentId": "synthetic-doc-006",
+      "fileName": "SYNTHETIC_Structures_Example.pdf",
+      "programmeFamily": "engineering",
+      "level": "SYNTHETIC_ING1",
+      "academicYear": "2024-2025",
+      "driveFolderSemester": "SYNTHETIC_Semestre1",
+      "pdfDeclaredSemester": "SYNTHETIC_S2",
+      "subject": "SYNTHETIC_Structures",
+      "assessment": "SYNTHETIC_DS",
+      "driveFolderPath": "SYNTHETIC / Engineering / SYNTHETIC_Semestre1",
+      "pageCount": 1,
+      "lastIndexedAt": null,
+      "sourceAvailable": true,
+      "rows": [
+        { "page": 1, "row": 1, "gradeRaw": "9", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 2, "gradeRaw": "11", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 3, "gradeRaw": "7,5", "gradeKind": "numeric", "reviewStatus": "needs_review" }
+      ]
+    },
+    {
+      "documentId": "synthetic-doc-007",
+      "fileName": "SYNTHETIC_Memoire_Example.pdf",
+      "programmeFamily": "master",
+      "level": "SYNTHETIC_M1",
+      "academicYear": "2025-2026",
+      "driveFolderSemester": "SYNTHETIC_Semestre1",
+      "pdfDeclaredSemester": "SYNTHETIC_S1",
+      "subject": "SYNTHETIC_Mémoire",
+      "assessment": "SYNTHETIC_Soutenance",
+      "driveFolderPath": "SYNTHETIC / Master / SYNTHETIC_Semestre1",
+      "pageCount": 1,
+      "lastIndexedAt": null,
+      "sourceAvailable": true,
+      "rows": [
+        { "page": 1, "row": 1, "gradeRaw": "16", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 2, "gradeRaw": "14", "gradeKind": "numeric", "reviewStatus": "approved" }
+      ]
+    },
+    {
+      "documentId": "synthetic-doc-008",
+      "fileName": "SYNTHETIC_Projet_Example.pdf",
+      "programmeFamily": "master",
+      "level": "SYNTHETIC_M1",
+      "academicYear": "2025-2026",
+      "driveFolderSemester": "SYNTHETIC_Semestre1",
+      "pdfDeclaredSemester": "SYNTHETIC_S1",
+      "subject": "SYNTHETIC_Projet",
+      "assessment": "SYNTHETIC_CP",
+      "driveFolderPath": "SYNTHETIC / Master / SYNTHETIC_Semestre1",
+      "pageCount": 1,
+      "lastIndexedAt": null,
+      "sourceAvailable": true,
+      "rows": [
+        { "page": 1, "row": 1, "gradeRaw": "12", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 2, "gradeRaw": "ABS", "gradeKind": "absence", "reviewStatus": "approved" },
+        { "page": 1, "row": 3, "gradeRaw": "15", "gradeKind": "numeric", "reviewStatus": "approved" }
+      ]
+    },
+    {
+      "documentId": "synthetic-doc-009",
+      "fileName": "SYNTHETIC_Algebre2_Example.pdf",
+      "programmeFamily": "licence",
+      "level": "SYNTHETIC_L2",
+      "academicYear": "2026-2027",
+      "driveFolderSemester": "SYNTHETIC_Semestre1",
+      "pdfDeclaredSemester": "SYNTHETIC_S1",
+      "subject": "SYNTHETIC_Algèbre 2",
+      "assessment": "SYNTHETIC_DS",
+      "driveFolderPath": "SYNTHETIC / Licence / SYNTHETIC_Semestre1",
+      "pageCount": 1,
+      "lastIndexedAt": null,
+      "sourceAvailable": true,
+      "rows": [
+        { "page": 1, "row": 1, "gradeRaw": "11", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 2, "gradeRaw": "13", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 3, "gradeRaw": "6", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 4, "gradeRaw": "ABS", "gradeKind": "absence", "reviewStatus": "approved" }
+      ]
+    },
+    {
+      "documentId": "synthetic-doc-010",
+      "fileName": "SYNTHETIC_Electronique_Example.pdf",
+      "programmeFamily": "engineering",
+      "level": "SYNTHETIC_ING2",
+      "academicYear": "2025-2026",
+      "driveFolderSemester": "SYNTHETIC_Semestre2",
+      "pdfDeclaredSemester": "SYNTHETIC_S2",
+      "subject": "SYNTHETIC_Électronique",
+      "assessment": "SYNTHETIC_Examen",
+      "driveFolderPath": "SYNTHETIC / Engineering / SYNTHETIC_Semestre2",
+      "pageCount": 1,
+      "lastIndexedAt": null,
+      "sourceAvailable": true,
+      "rows": [
+        { "page": 1, "row": 1, "gradeRaw": "14", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 2, "gradeRaw": "9", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 3, "gradeRaw": "10,5", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 4, "gradeRaw": "8", "gradeKind": "numeric", "reviewStatus": "approved" }
+      ]
+    },
+    {
+      "documentId": "synthetic-doc-011",
+      "fileName": "SYNTHETIC_Informatique_Example.pdf",
+      "programmeFamily": "preparatory",
+      "level": "SYNTHETIC_CPI2",
+      "academicYear": "2026-2027",
+      "driveFolderSemester": "SYNTHETIC_Semestre1",
+      "pdfDeclaredSemester": "SYNTHETIC_S1",
+      "subject": "SYNTHETIC_Informatique",
+      "assessment": "SYNTHETIC_TP",
+      "driveFolderPath": "SYNTHETIC / Preparatory / SYNTHETIC_Semestre1",
+      "pageCount": 1,
+      "lastIndexedAt": null,
+      "sourceAvailable": true,
+      "rows": [
+        { "page": 1, "row": 1, "gradeRaw": "16", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 2, "gradeRaw": "12", "gradeKind": "numeric", "reviewStatus": "approved" },
+        { "page": 1, "row": 3, "gradeRaw": "9", "gradeKind": "numeric", "reviewStatus": "approved" }
+      ]
+    },
+    {
+      "documentId": "synthetic-doc-012",
+      "fileName": "SYNTHETIC_These_Example.pdf",
+      "programmeFamily": "master",
+      "level": "SYNTHETIC_M2",
+      "academicYear": "2026-2027",
+      "driveFolderSemester": "SYNTHETIC_Semestre2",
+      "pdfDeclaredSemester": "SYNTHETIC_S2",
+      "subject": "SYNTHETIC_Thèse",
+      "assessment": "SYNTHETIC_Soutenance",
+      "driveFolderPath": "SYNTHETIC / Master / SYNTHETIC_Semestre2",
+      "pageCount": 1,
+      "lastIndexedAt": null,
+      "sourceAvailable": true,
+      "rows": [
+        { "page": 1, "row": 1, "gradeRaw": "17", "gradeKind": "numeric", "reviewStatus": "approved" }
+      ]
+    },
+    {
+      "documentId": "synthetic-doc-013",
+      "fileName": "SYNTHETIC_Systemes_Example.pdf",
+      "programmeFamily": "engineering",
+      "level": "SYNTHETIC_ING1",
+      "academicYear": "2024-2025",
+      "driveFolderSemester": "SYNTHETIC_Semestre2",
+      "pdfDeclaredSemester": "SYNTHETIC_S2",
+      "subject": "SYNTHETIC_Systèmes",
+      "assessment": "SYNTHETIC_DS",
+      "driveFolderPath": "SYNTHETIC / Engineering / SYNTHETIC_Semestre2",
+      "pageCount": 1,
+      "lastIndexedAt": null,
+      "sourceAvailable": true,
+      "rows": [
+        { "page": 1, "row": 1, "gradeRaw": "10", "gradeKind": "numeric", "reviewStatus": "needs_review" },
+        { "page": 1, "row": 2, "gradeRaw": "12,5", "gradeKind": "numeric", "reviewStatus": "needs_review" },
+        { "page": 1, "row": 3, "gradeRaw": "ABS", "gradeKind": "absence", "reviewStatus": "approved" }
+      ]
+    },
+    {
+      "documentId": "synthetic-doc-014",
+      "fileName": "SYNTHETIC_Inaccessible_Example.pdf",
+      "programmeFamily": "other",
+      "level": null,
+      "academicYear": null,
+      "driveFolderSemester": null,
+      "pdfDeclaredSemester": null,
+      "subject": null,
+      "assessment": null,
+      "driveFolderPath": "SYNTHETIC / Restricted",
+      "pageCount": 0,
+      "lastIndexedAt": null,
+      "sourceAvailable": false,
+      "rows": []
+    },
+    {
+      "documentId": "synthetic-doc-015",
+      "fileName": "SYNTHETIC_Removed_Example.pdf",
+      "programmeFamily": "other",
+      "level": null,
+      "academicYear": null,
+      "driveFolderSemester": null,
+      "pdfDeclaredSemester": null,
+      "subject": null,
+      "assessment": null,
+      "driveFolderPath": "SYNTHETIC / Archived",
+      "pageCount": 0,
+      "lastIndexedAt": null,
+      "sourceAvailable": false,
+      "rows": []
     }
   ]
 }

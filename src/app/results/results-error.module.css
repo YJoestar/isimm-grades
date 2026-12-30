@@ -1,0 +1,28 @@
+.error {
+  padding-top: var(--space-12);
+  padding-bottom: var(--space-16);
+}
+
+.icon {
+  color: var(--color-danger);
+  margin-bottom: var(--space-3);
+}
+
+.title {
+  max-width: 24ch;
+  margin-bottom: var(--space-3);
+  font-size: clamp(1.625rem, 2.8vw, 2.25rem);
+}
+
+.body {
+  max-width: 58ch;
+  margin-bottom: var(--space-6);
+  color: var(--color-ink-muted);
+}
+
+@media (max-width: 640px) {
+  .error {
+    padding-top: var(--space-10);
+    padding-bottom: var(--space-12);
+  }
+}

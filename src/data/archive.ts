@@ -35,13 +35,16 @@ export interface ArchiveDocument {
   id: string;
   fileName: string;
   sourceUrl: string | null;
+  sourceRecordUrl: string;
+  sourceAvailable: boolean;
   driveFolderPath: string;
   programmeFamily: ProvenanceField<ProgrammeFamily>;
-  level: ProvenanceField<string>;
-  declaredSemester: ProvenanceField<string>;
-  folderSemester: ProvenanceField<string>;
-  subject: ProvenanceField<string>;
-  assessment: ProvenanceField<string>;
+  level: ProvenanceField<string | null>;
+  academicYear: ProvenanceField<string | null>;
+  declaredSemester: ProvenanceField<string | null>;
+  folderSemester: ProvenanceField<string | null>;
+  subject: ProvenanceField<string | null>;
+  assessment: ProvenanceField<string | null>;
   teacher: ProvenanceField<string>;
   documentDate: ProvenanceField<string>;
   versionHash: string;
@@ -52,147 +55,85 @@ export interface ArchiveDocument {
   synthetic: true;
 }
 
+export interface ResultRecord {
+  id: string;
+  documentId: string;
+  documentName: string;
+  sourceRecordUrl: string;
+  sourceUrl: string | null;
+  sourceAvailable: boolean;
+  sourceFolder: string;
+  programmeFamily: ProgrammeFamily;
+  level: string | null;
+  academicYear: string | null;
+  declaredSemester: string | null;
+  folderSemester: string | null;
+  subject: string | null;
+  assessment: string | null;
+  teacher: string | null;
+  documentDate: string | null;
+  page: number;
+  row: number;
+  gradeRaw: string;
+  gradeKind: GradeKind;
+  reviewStatus: ReviewStatus;
+  versionHash: string;
+  lastIndexedAt: string | null;
+  documentStatus: DocumentStatus;
+  provenance: {
+    programme: Provenance;
+    level: Provenance;
+    academicYear: Provenance;
+    declaredSemester: Provenance;
+    folderSemester: Provenance;
+    subject: Provenance;
+    assessment: Provenance;
+  };
+}
+
 const unknown = <T,>(): ProvenanceField<T> => ({ value: null, provenance: 'unknown' });
 const pdf = <T,>(value: T): ProvenanceField<T> => ({ value, provenance: 'pdf_text' });
 const folder = <T,>(value: T): ProvenanceField<T> => ({ value, provenance: 'folder_path' });
 
-// Matricule values in the fixture are discarded before serialization: they are never
-// displayed or used as an account identity key.
-const fixtureRows: GradeRow[] = fixture.documents[0].rows.map((r) => ({
-  page: r.page,
-  row: r.row,
-  gradeRaw: r.gradeRaw,
-  gradeKind: r.gradeKind as GradeKind,
-  reviewStatus: r.reviewStatus as ReviewStatus,
-}));
+function documentStatus(fileName: string): DocumentStatus {
+  if (/inaccessible/i.test(fileName)) return 'inaccessible';
+  if (/removed/i.test(fileName)) return 'removed';
+  return 'active';
+}
 
-const reviewRows: GradeRow[] = fixtureRows.map((r) => ({
-  ...r,
-  reviewStatus: 'needs_review',
-}));
+function buildDocuments(): ArchiveDocument[] {
+  return fixture.documents.map((doc) => ({
+    id: doc.documentId,
+    fileName: doc.fileName,
+    sourceUrl: null,
+    sourceRecordUrl: `/documents/${doc.documentId}`,
+    sourceAvailable: Boolean(doc.sourceAvailable),
+    driveFolderPath: doc.driveFolderPath,
+    programmeFamily: folder(doc.programmeFamily as ProgrammeFamily),
+    level: pdf(doc.level),
+    academicYear: pdf(doc.academicYear),
+    declaredSemester: pdf(doc.pdfDeclaredSemester),
+    folderSemester: folder(doc.driveFolderSemester),
+    subject: pdf(doc.subject),
+    assessment: pdf(doc.assessment),
+    teacher: unknown(),
+    documentDate: unknown(),
+    versionHash: `synthetic-sha256-not-a-real-hash-${doc.documentId.slice(-3)}`,
+    pageCount: doc.pageCount,
+    lastIndexedAt: doc.lastIndexedAt ?? null,
+    status: documentStatus(doc.fileName),
+    rows: doc.rows.map((row) => ({
+      page: row.page,
+      row: row.row,
+      gradeRaw: row.gradeRaw,
+      gradeKind: row.gradeKind as GradeKind,
+      reviewStatus: row.reviewStatus as ReviewStatus,
+    })),
+    synthetic: true,
+  }));
+}
 
-export const syntheticDocuments: ArchiveDocument[] = [
-  {
-    id: fixture.documents[0].documentId,
-    fileName: fixture.documents[0].fileName,
-    sourceUrl: null,
-    driveFolderPath: 'SYNTHETIC / Preparatory / SYNTHETIC_Semestre1',
-    programmeFamily: folder('preparatory'),
-    level: pdf(fixture.documents[0].level),
-    declaredSemester: pdf(fixture.documents[0].pdfDeclaredSemester),
-    folderSemester: folder(fixture.documents[0].driveFolderSemester),
-    subject: pdf(fixture.documents[0].subject),
-    assessment: pdf(fixture.documents[0].assessment),
-    teacher: unknown(),
-    documentDate: unknown(),
-    versionHash: fixture.documents[0].versionHash,
-    pageCount: 1,
-    lastIndexedAt: null,
-    status: 'active',
-    rows: fixtureRows,
-    synthetic: true,
-  },
-  {
-    id: 'synthetic-doc-002',
-    fileName: 'SYNTHETIC_Analyse_Example.pdf',
-    sourceUrl: null,
-    driveFolderPath: 'SYNTHETIC / Licence / SYNTHETIC_Semestre1',
-    programmeFamily: folder('licence'),
-    level: pdf('SYNTHETIC_L1'),
-    declaredSemester: pdf('SYNTHETIC_S1'),
-    folderSemester: folder('SYNTHETIC_Semestre1'),
-    subject: pdf('SYNTHETIC_Analyse 1'),
-    assessment: pdf('SYNTHETIC_DS'),
-    teacher: unknown(),
-    documentDate: unknown(),
-    versionHash: 'synthetic-sha256-not-a-real-hash-002',
-    pageCount: 1,
-    lastIndexedAt: null,
-    status: 'active',
-    rows: fixtureRows,
-    synthetic: true,
-  },
-  {
-    id: 'synthetic-doc-003',
-    fileName: 'SYNTHETIC_Reseaux_Example.pdf',
-    sourceUrl: null,
-    driveFolderPath: 'SYNTHETIC / Engineering / SYNTHETIC_Semestre2',
-    programmeFamily: folder('engineering'),
-    level: pdf('SYNTHETIC_ING1'),
-    declaredSemester: unknown(),
-    folderSemester: folder('SYNTHETIC_Semestre2'),
-    subject: pdf('SYNTHETIC_Réseaux'),
-    assessment: pdf('SYNTHETIC_Examen'),
-    teacher: unknown(),
-    documentDate: unknown(),
-    versionHash: 'synthetic-sha256-not-a-real-hash-003',
-    pageCount: 2,
-    lastIndexedAt: null,
-    status: 'review_required',
-    rows: reviewRows,
-    synthetic: true,
-  },
-  {
-    id: 'synthetic-doc-004',
-    fileName: 'SYNTHETIC_Memoire_Example.pdf',
-    sourceUrl: null,
-    driveFolderPath: 'SYNTHETIC / Master / SYNTHETIC_Semestre1',
-    programmeFamily: folder('master'),
-    level: pdf('SYNTHETIC_M1'),
-    declaredSemester: unknown(),
-    folderSemester: folder('SYNTHETIC_Semestre1'),
-    subject: pdf('SYNTHETIC_Mémoire'),
-    assessment: unknown(),
-    teacher: unknown(),
-    documentDate: unknown(),
-    versionHash: 'synthetic-sha256-not-a-real-hash-004',
-    pageCount: 1,
-    lastIndexedAt: null,
-    status: 'active',
-    rows: fixtureRows,
-    synthetic: true,
-  },
-  {
-    id: 'synthetic-doc-005',
-    fileName: 'SYNTHETIC_Inaccessible_Example.pdf',
-    sourceUrl: null,
-    driveFolderPath: 'SYNTHETIC / Restricted',
-    programmeFamily: unknown(),
-    level: unknown(),
-    declaredSemester: unknown(),
-    folderSemester: unknown(),
-    subject: unknown(),
-    assessment: unknown(),
-    teacher: unknown(),
-    documentDate: unknown(),
-    versionHash: 'synthetic-sha256-not-a-real-hash-005',
-    pageCount: 0,
-    lastIndexedAt: null,
-    status: 'inaccessible',
-    rows: [],
-    synthetic: true,
-  },
-  {
-    id: 'synthetic-doc-006',
-    fileName: 'SYNTHETIC_Removed_Example.pdf',
-    sourceUrl: null,
-    driveFolderPath: 'SYNTHETIC / Archived',
-    programmeFamily: unknown(),
-    level: unknown(),
-    declaredSemester: unknown(),
-    folderSemester: unknown(),
-    subject: unknown(),
-    assessment: unknown(),
-    teacher: unknown(),
-    documentDate: unknown(),
-    versionHash: 'synthetic-sha256-not-a-real-hash-006',
-    pageCount: 0,
-    lastIndexedAt: null,
-    status: 'removed',
-    rows: [],
-    synthetic: true,
-  },
-];
+export const syntheticDocuments: ArchiveDocument[] = buildDocuments();
 
 export function getDocumentById(id: string): ArchiveDocument | undefined {
   return syntheticDocuments.find((doc) => doc.id === id);
@@ -211,4 +152,65 @@ export function programmeLabel(
 ): string {
   if (family && family !== 'other') return d.home.programme[family];
   return d.home.programmeFallback;
+}
+
+export function semesterNumber(value: string | null): number | null {
+  if (!value) return null;
+  const labelled = value.match(/(?:s|semestre|semester)\s*[-_ ]?\s*(\d)/i);
+  if (labelled) return Number(labelled[1]);
+  const trailing = value.match(/(\d)\s*$/);
+  return trailing ? Number(trailing[1]) : null;
+}
+
+export const syntheticResults: ResultRecord[] = syntheticDocuments.flatMap((doc) =>
+  doc.rows.map((row) => ({
+    id: `${doc.id}:${row.page}:${row.row}`,
+    documentId: doc.id,
+    documentName: doc.fileName,
+    sourceRecordUrl: doc.sourceRecordUrl,
+    sourceUrl: doc.sourceUrl,
+    sourceAvailable: doc.sourceAvailable,
+    sourceFolder: doc.driveFolderPath,
+    programmeFamily: doc.programmeFamily.value ?? 'other',
+    level: doc.level.value,
+    academicYear: doc.academicYear.value,
+    declaredSemester: doc.declaredSemester.value,
+    folderSemester: doc.folderSemester.value,
+    subject: doc.subject.value,
+    assessment: doc.assessment.value,
+    teacher: doc.teacher.value,
+    documentDate: doc.documentDate.value,
+    page: row.page,
+    row: row.row,
+    gradeRaw: row.gradeRaw,
+    gradeKind: row.gradeKind,
+    reviewStatus: row.reviewStatus,
+    versionHash: doc.versionHash,
+    lastIndexedAt: doc.lastIndexedAt,
+    documentStatus: doc.status,
+    provenance: {
+      programme: doc.programmeFamily.provenance,
+      level: doc.level.provenance,
+      academicYear: doc.academicYear.provenance,
+      declaredSemester: doc.declaredSemester.provenance,
+      folderSemester: doc.folderSemester.provenance,
+      subject: doc.subject.provenance,
+      assessment: doc.assessment.provenance,
+    },
+  })),
+);
+
+export function getResultRecordById(id: string): ResultRecord | undefined {
+  return syntheticResults.find((record) => record.id === id);
+}
+
+export function resultPeriodLabel(record: ResultRecord): string {
+  const parts = [record.academicYear, record.declaredSemester].filter(Boolean);
+  return parts.length > 0 ? parts.join(' · ') : 'Not stated in source';
+}
+
+export function isSemesterMismatch(record: ResultRecord): boolean {
+  const declared = semesterNumber(record.declaredSemester);
+  const folder = semesterNumber(record.folderSemester);
+  return declared !== null && folder !== null && declared !== folder;
 }
