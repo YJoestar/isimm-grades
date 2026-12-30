@@ -13,6 +13,8 @@
   --color-ink: #172b3d;
   --color-ink-secondary: #2e4557;
   --color-ink-muted: #506474;
+  --color-on-ink: #f4f6f7;
+  --color-on-ink-muted: #c6d2db;
   --color-border: #d6e0e7;
   --color-border-strong: #b4c4d0;
   --color-brand: #245f88;
@@ -76,6 +78,8 @@
   --color-ink: #ecf2f5;
   --color-ink-secondary: #d0dde6;
   --color-ink-muted: #a6b8c5;
+  --color-on-ink: #0f1923;
+  --color-on-ink-muted: #344c5c;
   --color-border: #2c4150;
   --color-border-strong: #415c70;
   --color-brand: #78acce;

@@ -71,4 +71,32 @@ describe('archive search', () => {
     });
     expect(results.map((d) => d.id)).toEqual(['synthetic-doc-001']);
   });
+
+  it('combines year, PDF semester, folder semester, subject and assessment filters', () => {
+    const target = syntheticDocuments.find(
+      (document) =>
+        document.academicYear.value &&
+        document.declaredSemester.value &&
+        document.folderSemester.value &&
+        document.subject.value &&
+        document.assessment.value,
+    );
+    expect(target).toBeDefined();
+    if (!target) return;
+
+    const results = filterDocuments(syntheticDocuments, {
+      q: '',
+      programme: 'all',
+      level: '',
+      status: 'all',
+      academicYear: target.academicYear.value ?? '',
+      declaredSemester: target.declaredSemester.value ?? '',
+      folderSemester: target.folderSemester.value ?? '',
+      subject: target.subject.value ?? '',
+      assessment: target.assessment.value ?? '',
+    });
+
+    expect(results.map((document) => document.id)).toContain(target.id);
+    expect(results.every((document) => document.subject.value === target.subject.value)).toBe(true);
+  });
 });

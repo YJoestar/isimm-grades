@@ -68,6 +68,8 @@ These tokens are product recommendations. They are not sampled official brand va
 | `--color-surface-muted` | `#EAF0F4` | Quiet secondary surfaces |
 | `--color-ink` | `#172B3D` | Main text, deep maritime ink |
 | `--color-ink-muted` | `#536777` | Secondary text |
+| `--color-on-ink` | `#F4F6F7` | Inverse foreground on deep ink surfaces |
+| `--color-on-ink-muted` | `#C6D2DB` | Secondary foreground on deep ink surfaces |
 | `--color-border` | `#D6E0E7` | Hairline dividers |
 | `--color-brand` | `#245F88` | Architectural blue / primary action |
 | `--color-brand-strong` | `#194968` | Hover and active brand state |
@@ -87,6 +89,8 @@ These tokens are product recommendations. They are not sampled official brand va
 | `--color-surface-muted` | `#1D303E` | Secondary surface |
 | `--color-ink` | `#ECF2F5` | Main text |
 | `--color-ink-muted` | `#AABBC7` | Secondary text |
+| `--color-on-ink` | `#0F1923` | Inverse foreground on light ink surfaces |
+| `--color-on-ink-muted` | `#344C5C` | Secondary foreground on light ink surfaces |
 | `--color-border` | `#314655` | Hairline dividers |
 | `--color-brand` | `#78ACCE` | Accessible light blue action |
 | `--color-brand-strong` | `#A2C6DE` | Hover / active brand state |

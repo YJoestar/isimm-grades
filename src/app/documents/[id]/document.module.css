@@ -1,5 +1,5 @@
 .page {
-  padding-block: var(--space-8) var(--space-12);
+  padding-block: var(--space-8) var(--space-16);
 }
 
 .back {
@@ -20,8 +20,10 @@
 }
 
 .title {
-  word-break: break-word;
-  max-width: 28ch;
+  max-width: 25ch;
+  font-size: clamp(2rem, 4.2vw, 3.5rem);
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
 }
 
 .facts {
@@ -29,11 +31,11 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   border-top: var(--border-hairline);
   border-bottom: var(--border-hairline);
-  margin-block: var(--space-8);
+  margin-block: var(--space-6) var(--space-8);
 }
 
 .fact {
-  padding: var(--space-4);
+  padding: var(--space-4) var(--space-5);
   border-right: var(--border-hairline);
 }
 
@@ -55,7 +57,7 @@
 }
 
 .section {
-  margin-bottom: var(--space-12);
+  margin-bottom: var(--space-10);
 }
 
 .sectionTitle {
@@ -85,6 +87,23 @@
   margin-top: var(--space-4);
   font-size: 0.875rem;
   color: var(--color-ink-muted);
+}
+
+.page :global(.mark-table-wrap) {
+  border: var(--border-hairline);
+  background: var(--color-surface);
+}
+
+.page :global(.mark-table th) {
+  padding-block: var(--space-3);
+}
+
+.page :global(.mark-table td) {
+  padding-block: var(--space-4);
+}
+
+.page :global(.mark-table tbody tr:hover) {
+  background: var(--color-surface-hover);
 }
 
 .mobileRows {
@@ -143,11 +162,20 @@
 }
 
 @media (max-width: 480px) {
+  .page {
+    padding-block: var(--space-6) var(--space-10);
+  }
+
+  .title {
+    font-size: clamp(1.75rem, 8vw, 2.25rem);
+  }
+
   .facts {
     grid-template-columns: 1fr;
   }
 
   .fact {
+    padding-inline: var(--space-3);
     border-right: 0;
     border-bottom: var(--border-hairline);
   }

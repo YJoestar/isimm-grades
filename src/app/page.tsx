@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ShieldQuestion } from 'lucide-react';
 import { useSettings } from '@/components/SettingsProvider';
 import { ArchitecturalRule } from '@/components/ArchitecturalRule';
 import { programmeFamilies, programmeLabel } from '@/data/archive';
@@ -21,7 +21,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="mark-container">
+    <div className={`mark-container ${styles.home}`}>
       <section className={styles.hero} aria-labelledby="home-headline">
         <div className={styles.heroContent}>
           <h1 id="home-headline" className={styles.headline}>
@@ -55,12 +55,14 @@ export default function HomePage() {
         <ArchitecturalRule className={styles.motif} />
       </section>
 
-      <section className={styles.section} aria-labelledby="browse-heading">
-        <h2 id="browse-heading" className={styles.sectionTitle}>
-          {d.home.browseHeading}
-        </h2>
-        <div>
+      <section className={styles.browse} aria-labelledby="browse-heading">
+        <div className={styles.browseIntro}>
+          <h2 id="browse-heading" className={styles.sectionTitle}>
+            {d.home.browseHeading}
+          </h2>
           <p className={`mark-muted ${styles.sectionBody}`}>{d.home.browseIntro}</p>
+        </div>
+        <div>
           <div className={styles.programmeList}>
             {programmeFamilies.map((family) => (
               <Link
@@ -76,19 +78,27 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby="source-heading">
-        <h2 id="source-heading" className={styles.sectionTitle}>
-          {d.home.sourceHeading}
-        </h2>
-        <p className={styles.sectionBody}>{d.home.sourceBody}</p>
-      </section>
+      <div className={styles.notes}>
+        <section className={styles.note} aria-labelledby="source-heading">
+          <span className={styles.noteMark} aria-hidden="true"><ArrowUpRight size={16} /></span>
+          <div>
+            <h2 id="source-heading" className={styles.sectionTitle}>
+              {d.home.sourceHeading}
+            </h2>
+            <p className={styles.sectionBody}>{d.home.sourceBody}</p>
+          </div>
+        </section>
 
-      <section className={styles.section} aria-labelledby="limits-heading">
-        <h2 id="limits-heading" className={styles.sectionTitle}>
-          {d.home.limitsHeading}
-        </h2>
-        <p className={styles.sectionBody}>{d.home.limitsBody}</p>
-      </section>
+        <section className={styles.note} aria-labelledby="limits-heading">
+          <span className={styles.noteMark} aria-hidden="true"><ShieldQuestion size={16} /></span>
+          <div>
+            <h2 id="limits-heading" className={styles.sectionTitle}>
+              {d.home.limitsHeading}
+            </h2>
+            <p className={styles.sectionBody}>{d.home.limitsBody}</p>
+          </div>
+        </section>
+      </div>
 
       <div className={styles.sampleNotice}>
         <span className={styles.sampleMark} aria-hidden="true" />

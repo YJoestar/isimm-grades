@@ -1,13 +1,14 @@
 .page {
-  padding-block: var(--space-12) var(--space-16);
+  padding-block: var(--space-10) var(--space-16);
   display: grid;
-  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
-  gap: var(--space-8);
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: clamp(var(--space-8), 8vw, var(--space-16));
   align-items: start;
 }
 
 .asideTitle {
-  font-size: 1.5rem;
+  font-size: clamp(2.25rem, 4vw, 3rem);
+  letter-spacing: -0.045em;
   margin-bottom: var(--space-3);
 }
 
@@ -18,7 +19,7 @@
 }
 
 .section {
-  padding-block: var(--space-6);
+  padding-block: var(--space-5);
   border-top: var(--border-hairline);
 }
 
@@ -37,9 +38,18 @@
   margin-bottom: var(--space-4);
 }
 
+.page :global(.mark-notice) {
+  border-radius: 0;
+}
+
+.page :global(.mark-notice--accent) {
+  border-top: 2px solid var(--color-accent);
+}
+
 @media (max-width: 768px) {
   .page {
     grid-template-columns: 1fr;
-    gap: var(--space-4);
+    gap: var(--space-6);
+    padding-block: var(--space-7) var(--space-10);
   }
 }

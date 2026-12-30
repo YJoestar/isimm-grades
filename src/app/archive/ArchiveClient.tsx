@@ -1,9 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal, X } from 'lucide-react';
 import { useSettings } from '@/components/SettingsProvider';
 import {
   programmeFamilies,
@@ -12,7 +12,7 @@ import {
   type CoreProgrammeFamily,
   type DocumentStatus,
 } from '@/data/archive';
-import { collectedLevels, filterDocuments } from '@/lib/archive/search';
+import { collectedValues, filterDocuments } from '@/lib/archive/search';
 import styles from './archive.module.css';
 
 const statuses: DocumentStatus[] = [
@@ -22,6 +22,16 @@ const statuses: DocumentStatus[] = [
   'removed',
   'unsupported',
 ];
+
+type ArchiveFilterKey =
+  | 'programme'
+  | 'level'
+  | 'year'
+  | 'pdfSemester'
+  | 'folderSemester'
+  | 'subject'
+  | 'assessment'
+  | 'status';
 
 function isProgramme(value: string | null): value is CoreProgrammeFamily {
   return Boolean(value && programmeFamilies.includes(value as CoreProgrammeFamily));
@@ -53,6 +63,11 @@ export function ArchiveClient() {
   const q = params.get('q') ?? '';
   const programmeParam = params.get('programme');
   const level = params.get('level') ?? '';
+  const academicYear = params.get('year') ?? '';
+  const declaredSemester = params.get('pdfSemester') ?? '';
+  const folderSemester = params.get('folderSemester') ?? '';
+  const subject = params.get('subject') ?? '';
+  const assessment = params.get('assessment') ?? '';
   const statusParam = params.get('status');
 
   const programme: CoreProgrammeFamily | 'all' = isProgramme(programmeParam) ? programmeParam : 'all';
@@ -60,12 +75,60 @@ export function ArchiveClient() {
 
   const [draftQ, setDraftQ] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersDialogRef = useRef<HTMLDialogElement>(null);
   const visibleQuery = draftQ ?? q;
 
-  const levels = useMemo(() => collectedLevels(syntheticDocuments), []);
+  useEffect(() => {
+    const dialog = filtersDialogRef.current;
+    if (!dialog) return;
+
+    if (window.matchMedia('(min-width: 901px)').matches) {
+      if (!dialog.open) dialog.show();
+      return;
+    }
+
+    if (filtersOpen && !dialog.open) dialog.showModal();
+    else if (!filtersOpen && dialog.open) dialog.close();
+  }, [filtersOpen]);
+
+  const levels = useMemo(
+    () => collectedValues(syntheticDocuments.map((document) => document.level.value)),
+    [],
+  );
+  const years = useMemo(
+    () => collectedValues(syntheticDocuments.map((document) => document.academicYear.value)),
+    [],
+  );
+  const pdfSemesters = useMemo(
+    () => collectedValues(syntheticDocuments.map((document) => document.declaredSemester.value)),
+    [],
+  );
+  const folderSemesters = useMemo(
+    () => collectedValues(syntheticDocuments.map((document) => document.folderSemester.value)),
+    [],
+  );
+  const subjects = useMemo(
+    () => collectedValues(syntheticDocuments.map((document) => document.subject.value)),
+    [],
+  );
+  const assessments = useMemo(
+    () => collectedValues(syntheticDocuments.map((document) => document.assessment.value)),
+    [],
+  );
   const results = useMemo(
-    () => filterDocuments(syntheticDocuments, { q, programme, level, status }),
-    [q, programme, level, status],
+    () =>
+      filterDocuments(syntheticDocuments, {
+        q,
+        programme,
+        level,
+        academicYear,
+        declaredSemester,
+        folderSemester,
+        subject,
+        assessment,
+        status,
+      }),
+    [q, programme, level, academicYear, declaredSemester, folderSemester, subject, assessment, status],
   );
 
   function updateParams(next: Record<string, string>) {
@@ -84,7 +147,7 @@ export function ArchiveClient() {
     setDraftQ(null);
   }
 
-  function onFilterChange(key: 'programme' | 'level' | 'status', value: string) {
+  function onFilterChange(key: ArchiveFilterKey, value: string) {
     updateParams({ [key]: value });
   }
 
@@ -95,6 +158,16 @@ export function ArchiveClient() {
 
   const countText = (results.length === 1 ? d.archive.resultCount : d.archive.resultCountPlural)
     .replace('{count}', String(results.length));
+  const activeFilterCount = [
+    programme !== 'all',
+    Boolean(level),
+    Boolean(academicYear),
+    Boolean(declaredSemester),
+    Boolean(folderSemester),
+    Boolean(subject),
+    Boolean(assessment),
+    status !== 'all',
+  ].filter(Boolean).length;
 
   const emptyVariant =
     status === 'inaccessible'
@@ -152,68 +225,120 @@ export function ArchiveClient() {
       >
         <SlidersHorizontal size={16} aria-hidden="true" />
         {filtersOpen ? d.archive.closeFilters : d.archive.openFilters}
+        {activeFilterCount > 0 && (
+          <span className={styles.filterCount}>
+            {d.archive.filterCount.replace('{count}', String(activeFilterCount))}
+          </span>
+        )}
       </button>
 
       <div className={styles.layout}>
-        <aside id="archive-filters" className={styles.filters} data-open={filtersOpen}>
-          <h2 className={styles.filtersTitle}>{d.archive.filtersHeading}</h2>
-
-          <div className={styles.field}>
-            <label htmlFor="filter-programme" className="mark-label">
-              {d.archive.programmeLabel}
-            </label>
-            <select
-              id="filter-programme"
-              className="mark-select"
-              value={programme}
-              onChange={(e) => onFilterChange('programme', e.target.value)}
+        <dialog
+          ref={filtersDialogRef}
+          id="archive-filters"
+          className={styles.filters}
+          data-open={filtersOpen}
+          aria-labelledby="archive-filters-heading"
+          onClose={() => setFiltersOpen(false)}
+          onCancel={() => setFiltersOpen(false)}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setFiltersOpen(false);
+          }}
+        >
+          <div className={styles.filtersHead}>
+            <h2 id="archive-filters-heading" className={styles.filtersTitle}>
+              {d.archive.filtersHeading}
+            </h2>
+            <button
+              type="button"
+              className={styles.filtersClose}
+              aria-label={d.archive.closeFilters}
+              onClick={() => setFiltersOpen(false)}
             >
-              <option value="all">{d.archive.all}</option>
-              {programmeFamilies.map((family) => (
-                <option key={family} value={family}>
-                  {programmeLabel(family, d)}
-                </option>
-              ))}
-            </select>
+              <X size={18} aria-hidden="true" />
+            </button>
           </div>
 
-          <div className={styles.field}>
-            <label htmlFor="filter-level" className="mark-label">
-              {d.archive.levelLabel}
-            </label>
-            <select
-              id="filter-level"
-              className="mark-select"
-              value={level}
-              onChange={(e) => onFilterChange('level', e.target.value)}
-            >
-              <option value="">{d.archive.all}</option>
-              {levels.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className={styles.field}>
-            <label htmlFor="filter-status" className="mark-label">
-              {d.archive.statusLabel}
-            </label>
-            <select
-              id="filter-status"
-              className="mark-select"
-              value={status}
-              onChange={(e) => onFilterChange('status', e.target.value)}
-            >
-              <option value="all">{d.archive.all}</option>
-              {statuses.map((item) => (
-                <option key={item} value={item}>
-                  {d.archive.status[item]}
-                </option>
-              ))}
-            </select>
-          </div>
+          {[
+            {
+              key: 'programme' as const,
+              label: d.archive.programmeLabel,
+              value: programme,
+              allValue: 'all',
+              options: programmeFamilies.map((family) => ({
+                value: family,
+                label: programmeLabel(family, d),
+              })),
+            },
+            {
+              key: 'level' as const,
+              label: d.archive.levelLabel,
+              value: level,
+              allValue: '',
+              options: levels.map((item) => ({ value: item, label: item })),
+            },
+            {
+              key: 'year' as const,
+              label: d.archive.yearLabel,
+              value: academicYear,
+              allValue: '',
+              options: years.map((item) => ({ value: item, label: item })),
+            },
+            {
+              key: 'pdfSemester' as const,
+              label: d.archive.pdfSemesterLabel,
+              value: declaredSemester,
+              allValue: '',
+              options: pdfSemesters.map((item) => ({ value: item, label: item })),
+            },
+            {
+              key: 'folderSemester' as const,
+              label: d.archive.folderSemesterLabel,
+              value: folderSemester,
+              allValue: '',
+              options: folderSemesters.map((item) => ({ value: item, label: item })),
+            },
+            {
+              key: 'subject' as const,
+              label: d.archive.subjectLabel,
+              value: subject,
+              allValue: '',
+              options: subjects.map((item) => ({ value: item, label: item })),
+            },
+            {
+              key: 'assessment' as const,
+              label: d.archive.assessmentLabel,
+              value: assessment,
+              allValue: '',
+              options: assessments.map((item) => ({ value: item, label: item })),
+            },
+            {
+              key: 'status' as const,
+              label: d.archive.statusLabel,
+              value: status,
+              allValue: 'all',
+              options: statuses.map((item) => ({ value: item, label: d.archive.status[item] })),
+            },
+          ].map((filter) => (
+            <div className={styles.field} key={filter.key}>
+              <label htmlFor={`filter-${filter.key}`} className="mark-label">
+                {filter.label}
+              </label>
+              <select
+                id={`filter-${filter.key}`}
+                className="mark-select"
+                value={filter.value}
+                onChange={(event) => onFilterChange(filter.key, event.target.value)}
+              >
+                <option value={filter.allValue}>{d.archive.all}</option>
+                {filter.options.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ))}
 
           <button
             type="button"
@@ -222,7 +347,7 @@ export function ArchiveClient() {
           >
             {d.archive.reset}
           </button>
-        </aside>
+        </dialog>
 
         <section aria-labelledby="results-heading">
           <div className={styles.resultHead}>

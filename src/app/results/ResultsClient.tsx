@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -185,12 +185,7 @@ export function ResultsClient({ records }: { records: ResultRecord[] }) {
   const assessments = useMemo(() => availableAssessments(records), [records]);
   const programmes = useMemo(() => availableProgrammes(records), [records]);
 
-  const yearSpan =
-    years.length === 0
-      ? null
-      : years.length === 1
-        ? years[0]
-        : `${years[0]} – ${years[years.length - 1]}`;
+  const yearSpan = years.length === 0 ? null : years.join(' · ');
 
   const programmeNames = programmes
     .filter((p) => p !== 'other')
@@ -278,7 +273,7 @@ export function ResultsClient({ records }: { records: ResultRecord[] }) {
     if (draftQ.trim()) {
       items.push({
         key: 'q',
-        label: `“${draftQ.trim()}”`,
+        label: `â€œ${draftQ.trim()}â€`,
         clear: () => {
           setDraftQ('');
           commit({ filters: { ...activeFilters, q: '' }, page: 1 });
@@ -367,7 +362,7 @@ export function ResultsClient({ records }: { records: ResultRecord[] }) {
             {programmeNames.length > 0 && (
               <div className={styles.contextItem}>
                 <dt>{d.results.contextProgrammes}</dt>
-                <dd>{programmeNames.join(' · ')}</dd>
+                <dd>{programmeNames.join(' / ')}</dd>
               </div>
             )}
             {yearSpan && (
@@ -625,7 +620,7 @@ export function ResultsClient({ records }: { records: ResultRecord[] }) {
             <div className={styles.tableWrap}>
               <table className={styles.table}>
                 <caption className="visually-hidden">
-                  {d.results.resultsHeading} — {countLabel(paginated.total)}
+                  {d.results.resultsHeading} â€” {countLabel(paginated.total)}
                 </caption>
                 <thead>
                   <tr>
