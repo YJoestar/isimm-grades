@@ -12,6 +12,7 @@ import { SettingsProvider } from '@/components/SettingsProvider';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { getDictionary, isLocale, isTheme } from '@/lib/i18n/dictionaries';
+import { getAuthenticatedUser } from '@/lib/supabase/server';
 
 export const metadata: Metadata = {
   title: 'M-ARK — ISIMM Results',
@@ -27,6 +28,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = isLocale(rawLocale) ? rawLocale : 'en';
   const theme = isTheme(rawTheme) ? rawTheme : 'light';
   const d = getDictionary(locale);
+  const user = await getAuthenticatedUser();
 
   return (
     <html lang={locale} data-theme={theme}>
@@ -35,7 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <a className="mark-skip-link" href="#main-content">
             {d.nav.skipToContent}
           </a>
-          <SiteHeader />
+          <SiteHeader signedIn={Boolean(user)} />
           <main id="main-content" className="mark-main">
             {children}
           </main>

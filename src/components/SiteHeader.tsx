@@ -6,7 +6,7 @@ import { BrandMark } from './BrandMark';
 import { useSettings } from './SettingsProvider';
 import styles from './SiteHeader.module.css';
 
-export function SiteHeader() {
+export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
   const { dictionary: d, locale, setLocale, theme, toggleTheme } = useSettings();
 
   return (
@@ -25,8 +25,8 @@ export function SiteHeader() {
             <Link href="/archive" className={styles.navLink}>
               {d.nav.archive}
             </Link>
-            <Link href="/account" className={styles.navLink}>
-              {d.nav.account}
+            <Link href={signedIn ? '/account' : '/sign-in'} className={styles.navLink}>
+              {signedIn ? d.nav.account : d.nav.signIn}
             </Link>
           </nav>
 

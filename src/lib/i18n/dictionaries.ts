@@ -159,11 +159,24 @@ const en = {
     signUpAction: 'Create account',
     accountHint: 'Already have an account?',
     createHint: 'Need an account?',
-    notConfiguredTitle: 'Authentication is not enabled in this sample build',
+    notConfiguredTitle: 'Authentication is not configured in this environment',
     notConfiguredBody:
-      'Supabase Auth is configured in a later implementation stage. No credentials are collected or transmitted here.',
+      'Supabase environment values are missing. No credentials are collected or transmitted here.',
     emailOwnershipWarning:
       'In the low-friction MVP, email confirmation may be disabled: the address is not verified and account recovery may fail if it is mistyped or inaccessible.',
+    confirmationNotice:
+      'If email confirmation is enabled for this project, check your inbox after creating an account.',
+    emailInvalid: 'Enter a valid email address.',
+    passwordTooShort: 'Password must be at least 8 characters.',
+    invalidCredentials: 'Incorrect email or password.',
+    signUpBlocked: 'This email could not be registered. Check the address or try signing in.',
+    rateLimited: 'Too many attempts. Please try again shortly.',
+    serviceUnavailable: 'Authentication is temporarily unavailable.',
+    accountCreated: 'Account created and signed in.',
+    accountCreatedConfirm: 'Account created. Confirm your email address before signing in.',
+    signedIn: 'You are signed in.',
+    signOutAction: 'Sign out',
+    pending: 'Working…',
   },
   account: {
     title: 'Your account',
@@ -177,6 +190,9 @@ const en = {
     radarTitle: 'Results Radar',
     radarDisabledBody:
       'Document activity and notification preferences are also gated. Push payloads never include names, marks or identifiers.',
+    signedInBadge: 'Session active',
+    sessionUnavailable: 'Your session could not be verified. Please sign in again.',
+    adminAccess: 'Administration',
     signOut: 'Sign out',
   },
   notFound: {
@@ -347,11 +363,24 @@ const fr: Dictionary = {
     signUpAction: 'Créer le compte',
     accountHint: 'Vous avez déjà un compte ?',
     createHint: 'Besoin d’un compte ?',
-    notConfiguredTitle: 'L’authentification n’est pas activée dans cet échantillon',
+    notConfiguredTitle: 'L’authentification n’est pas configurée dans cet environnement',
     notConfiguredBody:
-      'Supabase Auth sera branché à une étape ultérieure. Aucun identifiant n’est collecté ni transmis ici.',
+      'Les paramètres Supabase sont absents. Aucun identifiant n’est collecté ni transmis ici.',
     emailOwnershipWarning:
       'Dans la version à faible friction, la confirmation par e-mail peut être désactivée : l’adresse n’est pas vérifiée et la récupération peut échouer en cas de faute de frappe ou d’adresse inaccessible.',
+    confirmationNotice:
+      'Si la confirmation par e-mail est activée pour ce projet, consultez votre boîte de réception après la création du compte.',
+    emailInvalid: 'Saisissez une adresse e-mail valide.',
+    passwordTooShort: 'Le mot de passe doit contenir au moins 8 caractères.',
+    invalidCredentials: 'Adresse e-mail ou mot de passe incorrect.',
+    signUpBlocked: 'Cette adresse n’a pas pu être enregistrée. Vérifiez l’adresse ou essayez de vous connecter.',
+    rateLimited: 'Trop de tentatives. Veuillez réessayer dans un instant.',
+    serviceUnavailable: 'L’authentification est temporairement indisponible.',
+    accountCreated: 'Compte créé et connexion effectuée.',
+    accountCreatedConfirm: 'Compte créé. Confirmez votre adresse e-mail avant de vous connecter.',
+    signedIn: 'Vous êtes connecté.',
+    signOutAction: 'Se déconnecter',
+    pending: 'Traitement…',
   },
   account: {
     title: 'Votre compte',
@@ -365,6 +394,9 @@ const fr: Dictionary = {
     radarTitle: 'Radar des résultats',
     radarDisabledBody:
       'L’activité des documents et les préférences de notification sont également verrouillées. Les notifications ne contiennent jamais de nom, de note ou d’identifiant.',
+    signedInBadge: 'Session active',
+    sessionUnavailable: 'Votre session n’a pas pu être vérifiée. Veuillez vous reconnecter.',
+    adminAccess: 'Administration',
     signOut: 'Se déconnecter',
   },
   notFound: {
