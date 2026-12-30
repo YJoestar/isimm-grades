@@ -1,0 +1,43 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local data and source documents
+*.zip
+*.pdf
+source-pdfs/
+real-data/
+production-data/
+private-data/
+extraction-tmp/
+parser-debug/
+ocr-output/
+
+# Generated manifests and exports
+drive-manifest.json
+*.production.json
+*.student-export.csv
+*.student-export.json
+
+# Tooling
+node_modules/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+__pycache__/
+.venv/
+venv/
+.DS_Store
+
+.env.local
+.env.*.local
+.next/
+.vercel/
+*.tsbuildinfo
+# Playwright CLI output (may contain credentials)
+.playwright-cli/

@@ -1,0 +1,35 @@
+{
+  "name": "impeccable-results",
+  "version": "0.1.0",
+  "private": true,
+  "description": "M-ARK / ISIMM Results — independent, source-traceable grade document discovery",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "@fontsource/ibm-plex-sans": "^6.0.2",
+    "@fontsource/space-grotesk": "^6.0.2",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.95.0",
+    "lucide-react": "^1.97.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "^16.5.3",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

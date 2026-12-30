@@ -1,0 +1,158 @@
+.page {
+  padding-block: var(--space-8) var(--space-12);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.title {
+  word-break: break-word;
+  max-width: 28ch;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: var(--border-hairline);
+  border-bottom: var(--border-hairline);
+  margin-block: var(--space-8);
+}
+
+.fact {
+  padding: var(--space-4);
+  border-right: var(--border-hairline);
+}
+
+.fact:last-child {
+  border-right: 0;
+}
+
+.factLabel {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  margin-bottom: var(--space-1);
+}
+
+.factValue {
+  font-size: 0.9375rem;
+  word-break: break-word;
+}
+
+.section {
+  margin-bottom: var(--space-12);
+}
+
+.sectionTitle {
+  margin-bottom: var(--space-2);
+}
+
+.sectionIntro {
+  color: var(--color-ink-muted);
+  margin-bottom: var(--space-4);
+}
+
+.provenanceCell {
+  white-space: nowrap;
+}
+
+.rawMark {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.blankValue {
+  color: var(--color-ink-muted);
+}
+
+.note {
+  margin-top: var(--space-4);
+  font-size: 0.875rem;
+  color: var(--color-ink-muted);
+}
+
+.mobileRows {
+  display: none;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: var(--border-hairline);
+}
+
+.mobileRow {
+  padding-block: var(--space-4);
+  border-bottom: var(--border-hairline);
+}
+
+.mobileGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.mobileGrid dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  margin-bottom: var(--space-1);
+}
+
+.mobileGrid dd {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 900px) {
+  .facts {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .fact:nth-child(2) {
+    border-right: 0;
+  }
+
+  .fact:nth-child(3) {
+    border-top: var(--border-hairline);
+    grid-column: 1 / -1;
+  }
+
+  .desktopTable {
+    display: none;
+  }
+
+  .mobileRows {
+    display: block;
+  }
+}
+
+@media (max-width: 480px) {
+  .facts {
+    grid-template-columns: 1fr;
+  }
+
+  .fact {
+    border-right: 0;
+    border-bottom: var(--border-hairline);
+  }
+
+  .fact:last-child {
+    border-bottom: 0;
+  }
+}

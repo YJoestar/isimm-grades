@@ -1,0 +1,39 @@
+.footer {
+  border-top: var(--border-hairline);
+  background: var(--color-surface);
+  padding-block: var(--space-6);
+  margin-top: var(--space-16);
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.note {
+  font-size: 0.875rem;
+  color: var(--color-ink-muted);
+  max-width: 62ch;
+}
+
+.provisional {
+  font-size: 0.8125rem;
+  color: var(--color-ink-muted);
+  text-align: right;
+  max-width: 44ch;
+  justify-self: end;
+}
+
+@media (max-width: 768px) {
+  .inner {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .provisional {
+    text-align: left;
+    justify-self: start;
+  }
+}

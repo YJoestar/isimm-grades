@@ -1,0 +1,58 @@
+{
+  "notice": "SYNTHETIC TEST DATA ONLY. These identifiers and marks are fabricated and must never be presented as real ISIMM student records.",
+  "documents": [
+    {
+      "documentId": "synthetic-doc-001",
+      "fileName": "SYNTHETIC_Algebre_Example.pdf",
+      "programmeFamily": "preparatory",
+      "level": "SYNTHETIC_CPI2",
+      "driveFolderSemester": "SYNTHETIC_Semestre1",
+      "pdfDeclaredSemester": "SYNTHETIC_SEM3",
+      "subject": "SYNTHETIC_Algèbre 3",
+      "assessment": "SYNTHETIC_DS",
+      "versionHash": "synthetic-sha256-not-a-real-hash",
+      "rows": [
+        {
+          "page": 1,
+          "row": 1,
+          "matricule": "TEST0001",
+          "gradeRaw": "12,50",
+          "gradeKind": "numeric",
+          "reviewStatus": "approved"
+        },
+        {
+          "page": 1,
+          "row": 2,
+          "matricule": "TEST0002",
+          "gradeRaw": "ABS",
+          "gradeKind": "absence",
+          "reviewStatus": "approved"
+        },
+        {
+          "page": 1,
+          "row": 3,
+          "matricule": "TEST0003",
+          "gradeRaw": "0",
+          "gradeKind": "numeric",
+          "reviewStatus": "approved"
+        },
+        {
+          "page": 1,
+          "row": 4,
+          "matricule": "TEST0004",
+          "gradeRaw": "",
+          "gradeKind": "blank",
+          "reviewStatus": "needs_review"
+        },
+        {
+          "page": 1,
+          "row": 5,
+          "matricule": "TEST0005",
+          "gradeRaw": "-",
+          "gradeKind": "dash",
+          "reviewStatus": "needs_review"
+        }
+      ]
+    }
+  ]
+}

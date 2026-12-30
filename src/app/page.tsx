@@ -1,0 +1,100 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { useSettings } from '@/components/SettingsProvider';
+import { ArchitecturalRule } from '@/components/ArchitecturalRule';
+import { programmeFamilies, programmeLabel } from '@/data/archive';
+import styles from './page.module.css';
+
+export default function HomePage() {
+  const { dictionary: d } = useSettings();
+  const router = useRouter();
+  const [query, setQuery] = useState('');
+
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = query.trim();
+    router.push(trimmed ? `/archive?q=${encodeURIComponent(trimmed)}` : '/archive');
+  }
+
+  return (
+    <div className="mark-container">
+      <section className={styles.hero} aria-labelledby="home-headline">
+        <div className={styles.heroContent}>
+          <h1 id="home-headline" className={styles.headline}>
+            {d.home.headline}
+          </h1>
+          <p className={styles.intro}>{d.home.intro}</p>
+
+          <form className={styles.searchForm} onSubmit={onSubmit} role="search">
+            <div>
+              <label htmlFor="home-search" className="mark-label">
+                {d.home.searchLabel}
+              </label>
+              <input
+                id="home-search"
+                type="search"
+                className={`mark-input ${styles.searchInput}`}
+                placeholder={d.home.searchPlaceholder}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                autoComplete="off"
+              />
+            </div>
+            <button type="submit" className={`mark-button mark-button--primary ${styles.searchButton}`}>
+              {d.home.searchAction}
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          </form>
+          <p className={`mark-hint ${styles.searchHint}`}>{d.brand.independenceShort}</p>
+        </div>
+
+        <ArchitecturalRule className={styles.motif} />
+      </section>
+
+      <section className={styles.section} aria-labelledby="browse-heading">
+        <h2 id="browse-heading" className={styles.sectionTitle}>
+          {d.home.browseHeading}
+        </h2>
+        <div>
+          <p className={`mark-muted ${styles.sectionBody}`}>{d.home.browseIntro}</p>
+          <div className={styles.programmeList}>
+            {programmeFamilies.map((family) => (
+              <Link
+                key={family}
+                href={`/archive?programme=${family}`}
+                className={styles.programmeLink}
+              >
+                <span>{programmeLabel(family, d)}</span>
+                <ArrowRight size={18} className={styles.programmeArrow} aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="source-heading">
+        <h2 id="source-heading" className={styles.sectionTitle}>
+          {d.home.sourceHeading}
+        </h2>
+        <p className={styles.sectionBody}>{d.home.sourceBody}</p>
+      </section>
+
+      <section className={styles.section} aria-labelledby="limits-heading">
+        <h2 id="limits-heading" className={styles.sectionTitle}>
+          {d.home.limitsHeading}
+        </h2>
+        <p className={styles.sectionBody}>{d.home.limitsBody}</p>
+      </section>
+
+      <div className={styles.sampleNotice}>
+        <span className={styles.sampleMark} aria-hidden="true" />
+        <span className="mark-badge mark-badge--accent">{d.home.sampleBadge}</span>
+        <p>{d.home.sampleNote}</p>
+      </div>
+    </div>
+  );
+}

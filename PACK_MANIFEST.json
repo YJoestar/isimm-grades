@@ -1,0 +1,101 @@
+{
+  "name": "M-ARK — ISIMM Results Implementation Pack",
+  "version": "1.4.0",
+  "created": "2026-12-30",
+  "type": "product-and-engineering-specification",
+  "not_a_deployed_application": true,
+  "contains_real_student_records": false,
+  "source_folder_id": "11cky-THcM5WZzZ633otzWXkag0-LZRqj",
+  "locked_decisions": {
+    "stack": [
+      "Next.js App Router",
+      "Supabase PostgreSQL/Auth",
+      "Vercel"
+    ],
+    "supabase_region_target": "eu-west-3 (Paris), pending legal and latency review",
+    "vercel_function_region_target": "cdg1 (Paris), matching Supabase if selected",
+    "programme_families": [
+      "preparatory",
+      "licence",
+      "engineering",
+      "master"
+    ],
+    "languages": [
+      "en",
+      "fr"
+    ],
+    "student_accounts": true,
+    "student_authentication": "Supabase email/password",
+    "student_identity_verification": false,
+    "student_profile_linking": "name-search self-claim; always unverified",
+    "admin_count": 1,
+    "source_count": 1,
+    "pdf_template": "one consistent logical format; one primary parser profile with validation",
+    "academic_calculations": false,
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "notifications": [
+      "in-app",
+      "browser-push"
+    ],
+    "budget_target": "zero-cost-first",
+    "name_claim_default": false,
+    "pdf_row_extraction_default": false,
+    "account_name_linking_flow": "Supabase Auth signup -> extracted-name search -> explicit self-claim -> email/password sign-in on return; claims unverified",
+    "pdf_parser_profile": "ISIMM_STANDARD_GRADE_SHEET_V1; owner confirms consistent logical table format; validate and quarantine deviations",
+    "vercel_hobby_personal_data_gate": "Do not process real student names/grades through Vercel Hobby until written terms clarification; synthetic data only before clearance"
+  },
+  "files": [
+    ".claude/skills/isimm-grades-build/SKILL.md",
+    ".claude/skills/isimm-grades-design-review/SKILL.md",
+    ".env.example",
+    ".github/workflows/sync-drive.yml",
+    ".gitignore",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "DECISIONS_TEMPLATE.md",
+    "DESIGN.md",
+    "MASTER_PROMPT.md",
+    "README.md",
+    "database/0001_schema.sql",
+    "docs/ACCESS_MODEL.md",
+    "docs/ADMIN_OPERATIONS.md",
+    "docs/ARCHITECTURE.md",
+    "docs/BRAND_RESEARCH.md",
+    "docs/CLAUDE_DESIGN_TOOLING.md",
+    "docs/CONSISTENT_PDF_TEMPLATE.md",
+    "docs/DATASET_AUDIT.md",
+    "docs/DATA_MODEL.md",
+    "docs/FREE_HOSTING_DEPLOYMENT.md",
+    "docs/GOOGLE_DRIVE_INGESTION.md",
+    "docs/I18N_ACCESSIBILITY.md",
+    "docs/IMPLEMENTATION_ROADMAP.md",
+    "docs/NAME_BASED_ACCOUNT_LINKING.md",
+    "docs/NAME_SHORTLIST.md",
+    "docs/NOTIFICATIONS_PWA.md",
+    "docs/OWNER_DECISIONS.md",
+    "docs/PDF_EXTRACTION.md",
+    "docs/PHOTO_REFERENCE_BOARD.md",
+    "docs/PRODUCT_SPEC.md",
+    "docs/QA_ACCEPTANCE.md",
+    "docs/RESEARCH_SOURCES.md",
+    "docs/SECURITY_PRIVACY_TUNISIA.md",
+    "docs/SUPABASE_VERCEL_SETUP.md",
+    "docs/VERCEL_HOBBY_TERMS_CHECK.md",
+    "docs/VISUAL_IDENTITY.md",
+    "fixtures/synthetic-grade-records.json",
+    "scripts/__pycache__/sync_drive.cpython-313.pyc",
+    "scripts/sync_drive.py"
+  ],
+  "brand_direction": {
+    "recommended_name": "M-ARK",
+    "descriptor": "ISIMM Results",
+    "status": "provisional_not_trademark_cleared",
+    "pronunciation": "mark",
+    "official_isimm_brand_claim": false,
+    "visual_basis": "public campus photo observations; proposed product tokens, not official institutional palette",
+    "palette": "architectural blue, cool paper/limestone, deep ink, restrained warm amber"
+  }
+}
