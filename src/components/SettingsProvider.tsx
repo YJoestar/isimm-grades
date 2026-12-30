@@ -1,6 +1,13 @@
 'use client';
 
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {
   getDictionary,
   type Dictionary,
@@ -23,6 +30,25 @@ function writeCookie(name: string, value: string) {
   document.cookie = `${name}=${value}; path=/; max-age=31536000; samesite=lax`;
 }
 
+const themeListeners = new Set<() => void>();
+
+function subscribeTheme(onChange: () => void) {
+  themeListeners.add(onChange);
+  return () => {
+    themeListeners.delete(onChange);
+  };
+}
+
+function getThemeSnapshot(): Theme {
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+}
+
+function applyTheme(next: Theme) {
+  document.documentElement.dataset.theme = next;
+  writeCookie('mark_theme', next);
+  themeListeners.forEach((listener) => listener());
+}
+
 export function SettingsProvider({
   initialLocale,
   initialTheme,
@@ -33,7 +59,11 @@ export function SettingsProvider({
   children: React.ReactNode;
 }) {
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
-  const [theme, setThemeState] = useState<Theme>(initialTheme);
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    () => initialTheme,
+  );
 
   const setLocale = useCallback((next: Locale) => {
     setLocaleState(next);
@@ -42,14 +72,12 @@ export function SettingsProvider({
   }, []);
 
   const setTheme = useCallback((next: Theme) => {
-    setThemeState(next);
-    writeCookie('mark_theme', next);
-    document.documentElement.dataset.theme = next;
+    applyTheme(next);
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setTheme(theme === 'light' ? 'dark' : 'light');
-  }, [setTheme, theme]);
+    applyTheme(theme === 'dark' ? 'light' : 'dark');
+  }, [theme]);
 
   const value = useMemo<SettingsValue>(
     () => ({
