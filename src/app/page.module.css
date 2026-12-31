@@ -178,7 +178,7 @@
 
 .notes {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-12);
   padding-top: var(--space-10);
 }
@@ -204,31 +204,6 @@
 .note .sectionTitle {
   margin-bottom: var(--space-2);
   font-size: 1.125rem;
-}
-
-.sampleNotice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  max-width: 900px;
-  margin-top: var(--space-10);
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid color-mix(in srgb, var(--color-accent) 28%, var(--color-border));
-  background: var(--color-accent-soft);
-}
-
-.sampleMark {
-  width: 8px;
-  height: 8px;
-  flex: 0 0 auto;
-  background: var(--color-accent);
-}
-
-.sampleNotice p {
-  max-width: 72ch;
-  color: var(--color-ink);
-  font-size: 0.875rem;
 }
 
 @media (max-width: 900px) {

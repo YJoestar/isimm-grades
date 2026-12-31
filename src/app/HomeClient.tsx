@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, ShieldQuestion } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useSettings } from '@/components/SettingsProvider';
 import { ArchitecturalRule } from '@/components/ArchitecturalRule';
 import { programmeFamilies, programmeLabel } from '@/data/archive';
@@ -56,6 +56,12 @@ export default function HomeClient({ summary }: { summary: ArchiveSummary }) {
         <ArchitecturalRule className={styles.motif} />
       </section>
 
+      {summary.status === 'ready' && <section className={styles.liveSummary} aria-label="Live archive totals">
+        <div><strong>{summary.documents.toLocaleString()}</strong><span>{d.home.liveDocuments}</span></div>
+        <div><strong>{summary.numericMarks.toLocaleString()}</strong><span>{d.home.liveMarks}</span></div>
+        <Link href="/results" className={styles.analysisLink}>{d.home.exploreAnalysis} <ArrowRight size={16} aria-hidden="true" /></Link>
+      </section>}
+
       <section className={styles.browse} aria-labelledby="browse-heading">
         <div className={styles.browseIntro}>
           <h2 id="browse-heading" className={styles.sectionTitle}>
@@ -89,23 +95,7 @@ export default function HomeClient({ summary }: { summary: ArchiveSummary }) {
             <p className={styles.sectionBody}>{d.home.sourceBody}</p>
           </div>
         </section>
-
-        <section className={styles.note} aria-labelledby="limits-heading">
-          <span className={styles.noteMark} aria-hidden="true"><ShieldQuestion size={16} /></span>
-          <div>
-            <h2 id="limits-heading" className={styles.sectionTitle}>
-              {d.home.limitsHeading}
-            </h2>
-            <p className={styles.sectionBody}>{d.home.limitsBody}</p>
-          </div>
-        </section>
       </div>
-
-      {summary.status === 'ready' && <section className={styles.liveSummary} aria-label="Live archive totals">
-        <div><strong>{summary.documents.toLocaleString()}</strong><span>{d.home.liveDocuments}</span></div>
-        <div><strong>{summary.numericMarks.toLocaleString()}</strong><span>{d.home.liveMarks}</span></div>
-        <Link href="/results" className={styles.analysisLink}>{d.home.exploreAnalysis} <ArrowRight size={16} aria-hidden="true" /></Link>
-      </section>}
     </div>
   );
 }

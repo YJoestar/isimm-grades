@@ -41,19 +41,6 @@ function isStatus(value: string | null): value is DocumentStatus {
   return Boolean(value && statuses.includes(value as DocumentStatus));
 }
 
-function statusBadgeClass(status: DocumentStatus): string {
-  switch (status) {
-    case 'active':
-      return 'mark-badge mark-badge--success';
-    case 'review_required':
-      return 'mark-badge mark-badge--warning';
-    case 'inaccessible':
-    case 'removed':
-    case 'unsupported':
-      return 'mark-badge mark-badge--danger';
-  }
-}
-
 export function ArchiveClient({ documents }: { documents: ArchiveDocument[] }) {
   const { dictionary: d } = useSettings();
   const router = useRouter();
@@ -388,8 +375,8 @@ export function ArchiveClient({ documents }: { documents: ArchiveDocument[] }) {
                     <tr>
                       <th scope="col">{d.archive.colDocument}</th>
                       <th scope="col">{d.archive.colContext}</th>
-                      <th scope="col">{d.archive.colMetadata}</th>
-                      <th scope="col">{d.archive.colStatus}</th>
+                      <th scope="col">{d.archive.subjectLabel}</th>
+                      <th scope="col">{d.archive.assessmentLabel}</th>
                       <th scope="col">{d.archive.colAction}</th>
                     </tr>
                   </thead>
@@ -400,26 +387,15 @@ export function ArchiveClient({ documents }: { documents: ArchiveDocument[] }) {
                           <Link href={`/documents/${doc.id}`} className={styles.documentName}>
                             {doc.fileName}
                           </Link>
-                          <div className={`mono ${styles.documentMeta}`}>{doc.versionHash}</div>
+                          <div className={styles.documentMeta}>{d.archive.status[doc.status]}</div>
                         </td>
                         <td>
-                          <div className={styles.contextLine}>
-                            {programmeLabel(doc.programmeFamily.value, d)}
-                          </div>
-                          <div className={styles.metaLine}>
-                            {doc.level.value ?? d.archive.notStated}
-                          </div>
+                          <div className={styles.contextLine}>{doc.level.value ?? d.archive.notStated}</div>
+                          <div className={styles.metaLine}>{programmeLabel(doc.programmeFamily.value, d)}</div>
                         </td>
                         <td>
                           <div>{doc.subject.value ?? d.archive.notStated}</div>
-                          <div className={styles.metaLine}>
-                            {doc.assessment.value ?? d.archive.notStated}
-                          </div>
-                        </td>
-                        <td>
-                          <span className={statusBadgeClass(doc.status)}>
-                            {d.archive.status[doc.status]}
-                          </span>
+                          <div className={styles.metaLine}>{doc.assessment.value ?? d.archive.notStated}</div>
                         </td>
                         <td>
                           <Link href={`/documents/${doc.id}`} className="mark-button mark-button--quiet">
@@ -440,24 +416,16 @@ export function ArchiveClient({ documents }: { documents: ArchiveDocument[] }) {
                     </Link>
                     <dl className={styles.mobileFields}>
                       <div className={styles.mobileField}>
-                        <dt>{d.archive.colContext}</dt>
-                        <dd>{programmeLabel(doc.programmeFamily.value, d)}</dd>
-                      </div>
-                      <div className={styles.mobileField}>
                         <dt>{d.archive.levelLabel}</dt>
-                        <dd>{doc.level.value ?? d.archive.notStated}</dd>
+                        <dd>{doc.level.value ?? d.archive.notStated} · {programmeLabel(doc.programmeFamily.value, d)}</dd>
                       </div>
                       <div className={styles.mobileField}>
-                        <dt>{d.archive.colMetadata}</dt>
+                        <dt>{d.archive.subjectLabel}</dt>
                         <dd>{doc.subject.value ?? d.archive.notStated}</dd>
                       </div>
                       <div className={styles.mobileField}>
-                        <dt>{d.archive.colStatus}</dt>
-                        <dd>
-                          <span className={statusBadgeClass(doc.status)}>
-                            {d.archive.status[doc.status]}
-                          </span>
-                        </dd>
+                        <dt>{d.archive.assessmentLabel}</dt>
+                        <dd>{doc.assessment.value ?? d.archive.notStated}</dd>
                       </div>
                     </dl>
                     <Link href={`/documents/${doc.id}`} className="mark-button mark-button--secondary">
