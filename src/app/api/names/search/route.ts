@@ -14,7 +14,7 @@ import { createServiceRoleClient } from '@/lib/supabase/admin';
 import { getAuthenticatedUser } from '@/lib/supabase/server';
 
 const NO_STORE = { 'Cache-Control': 'private, no-store' };
-const MIN_QUERY_LENGTH = parseInt(process.env.NAME_SEARCH_MIN_CHARS ?? '3', 10);
+const MIN_QUERY_LENGTH = parseInt(process.env.NAME_SEARCH_MIN_CHARS ?? '1', 10);
 const MAX_RESULTS = parseInt(process.env.NAME_SEARCH_MAX_RESULTS ?? '15', 10);
 const RATE_LIMIT_PER_MINUTE = parseInt(process.env.NAME_SEARCH_RATE_LIMIT_PER_MINUTE ?? '10', 10);
 
