@@ -36,6 +36,18 @@ export async function signInAction(
   const supabase = await createServerSupabaseClient();
   if (!supabase) return { message: 'notConfiguredTitle', tone: 'error' };
 
+  const serviceClient = (await import('@/lib/supabase/admin')).createServiceRoleClient();
+  if (serviceClient) {
+    const { data } = await serviceClient
+      .from('student_name_candidates')
+      .select('id')
+      .ilike('display_name', name)
+      .limit(1);
+    if (!data || data.length === 0) {
+      return { message: 'invalidCredentials', tone: 'error' };
+    }
+  }
+
   let signedIn = false;
   try {
     const { error } = await supabase.auth.signInAnonymously({ options: { data: { name } } });
@@ -61,6 +73,18 @@ export async function signUpAction(
 
   const supabase = await createServerSupabaseClient();
   if (!supabase) return { message: 'notConfiguredTitle', tone: 'error' };
+
+  const serviceClient2 = (await import('@/lib/supabase/admin')).createServiceRoleClient();
+  if (serviceClient2) {
+    const { data } = await serviceClient2
+      .from('student_name_candidates')
+      .select('id')
+      .ilike('display_name', name)
+      .limit(1);
+    if (!data || data.length === 0) {
+      return { message: 'invalidCredentials', tone: 'error' };
+    }
+  }
 
   let created = false;
   try {
