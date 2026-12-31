@@ -41,7 +41,7 @@ export async function signInAction(
     const { data } = await serviceClient
       .from('student_name_candidates')
       .select('id')
-      .ilike('display_name', name)
+      .ilike('display_name', `%${name}%`)
       .limit(1);
     if (!data || data.length === 0) {
       return { message: 'invalidCredentials', tone: 'error' };
@@ -79,7 +79,7 @@ export async function signUpAction(
     const { data } = await serviceClient2
       .from('student_name_candidates')
       .select('id')
-      .ilike('display_name', name)
+      .ilike('display_name', `%${name}%`)
       .limit(1);
     if (!data || data.length === 0) {
       return { message: 'invalidCredentials', tone: 'error' };
