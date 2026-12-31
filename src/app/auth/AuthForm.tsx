@@ -39,30 +39,15 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
 
         <form className={styles.form} action={formAction}>
           <div>
-            <label htmlFor="auth-email" className="mark-label">
-              {d.auth.emailLabel}
+            <label htmlFor="auth-name" className="mark-label">
+              Name
             </label>
             <input
-              id="auth-email"
-              name="email"
-              type="email"
+              id="auth-name"
+              name="name"
+              type="text"
               className="mark-input"
-              autoComplete="email"
-              required
-              disabled={!configured || isPending}
-            />
-          </div>
-          <div>
-            <label htmlFor="auth-password" className="mark-label">
-              {d.auth.passwordLabel}
-            </label>
-            <input
-              id="auth-password"
-              name="password"
-              type="password"
-              className="mark-input"
-              autoComplete={isSignUp ? 'new-password' : 'current-password'}
-              minLength={8}
+              autoComplete="name"
               required
               disabled={!configured || isPending}
             />
