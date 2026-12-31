@@ -19,6 +19,24 @@ function nameOf(formData: FormData): string {
   return String(formData.get('name') ?? '').trim().slice(0, 120);
 }
 
+async function nameExists(serviceClient: ReturnType<typeof import('@/lib/supabase/admin').createServiceRoleClient> | null, name: string): Promise<boolean> {
+  if (!serviceClient) return true;
+  const needle = name.trim().toLowerCase().slice(0, 120);
+  if (!needle) return false;
+  const { data } = await serviceClient
+    .from('student_name_candidates')
+    .select('id, display_name, normalized_full_name')
+    .ilike('display_name', `%${needle}%`)
+    .limit(1);
+  if (data && data.length > 0) return true;
+  const { data: normData } = await serviceClient
+    .from('student_name_candidates')
+    .select('id')
+    .ilike('normalized_full_name', `%${needle}%`)
+    .limit(1);
+  return Boolean(normData && normData.length > 0);
+}
+
 async function withinLimit(action: string, limit: number): Promise<boolean> {
   const requestHeaders = await headers();
   const key = `${action}:${clientKeyFromHeaders(requestHeaders)}`;
@@ -37,15 +55,8 @@ export async function signInAction(
   if (!supabase) return { message: 'notConfiguredTitle', tone: 'error' };
 
   const serviceClient = (await import('@/lib/supabase/admin')).createServiceRoleClient();
-  if (serviceClient) {
-    const { data } = await serviceClient
-      .from('student_name_candidates')
-      .select('id')
-      .ilike('display_name', `%${name}%`)
-      .limit(1);
-    if (!data || data.length === 0) {
-      return { message: 'invalidCredentials', tone: 'error' };
-    }
+  if (!(await nameExists(serviceClient, name))) {
+    return { message: 'invalidCredentials', tone: 'error' };
   }
 
   let signedIn = false;
@@ -75,15 +86,8 @@ export async function signUpAction(
   if (!supabase) return { message: 'notConfiguredTitle', tone: 'error' };
 
   const serviceClient2 = (await import('@/lib/supabase/admin')).createServiceRoleClient();
-  if (serviceClient2) {
-    const { data } = await serviceClient2
-      .from('student_name_candidates')
-      .select('id')
-      .ilike('display_name', `%${name}%`)
-      .limit(1);
-    if (!data || data.length === 0) {
-      return { message: 'invalidCredentials', tone: 'error' };
-    }
+  if (!(await nameExists(serviceClient2, name))) {
+    return { message: 'invalidCredentials', tone: 'error' };
   }
 
   let created = false;
