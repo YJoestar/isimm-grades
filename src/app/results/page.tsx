@@ -3,7 +3,7 @@ import { ClassAnalyticsClient } from './ClassAnalyticsClient';
 import { getClassAnalytics } from '@/lib/analytics/classes';
 
 export const metadata = {
-  title: 'Class performance ? M-ARK',
+  title: 'Class performance - M-ARK',
   description: 'Live class-level analysis of published numeric mark entries from indexed ISIMM grade sheets.',
 };
 

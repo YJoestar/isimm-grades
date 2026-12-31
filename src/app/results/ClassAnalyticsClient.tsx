@@ -11,8 +11,11 @@ const copy = {
     intro: 'A class-level view of published numeric marks, grouped by academic cohort and specialty.',
     entries: 'Numeric mark entries', average: 'Average', median: 'Median', highest: 'Highest', lowest: 'Lowest',
     distribution: 'Mark distribution', compare: 'Class averages', selected: 'Selected class',
+    middleHalf: 'Q1-Q3', deviation: 'Std. deviation', subjectHeading: 'By subject and assessment',
+    subjectIntro: 'Assessment types stay separate. Rows are ranked by average; entry counts give the context.',
+    subject: 'Subject', assessment: 'Assessment', semester: 'PDF semester', mean: 'Average', qRange: 'Q1-Q3', range: 'Range',
     entryCount: '{count} published numeric entries',
-    caveat: 'Each published numeric mark is counted once. Students may appear in multiple subjects, so these figures are mark-entry statistics, not student averages or GPA. Published values, including negative values, are preserved as sourced.',
+    caveat: 'Each published numeric mark is counted once. Students can appear across subjects and assessments. Class averages mix the available subject and assessment entries without weighting, so class-to-class comparisons are descriptive, not like-for-like student averages or GPA. Source values, including negatives, are preserved.',
     unavailable: 'Live class data is temporarily unavailable.', empty: 'No approved numeric marks are available yet.',
   },
   fr: {
@@ -20,8 +23,11 @@ const copy = {
     intro: 'Vue par classe des notes numériques publiées, regroupées par niveau et spécialité.',
     entries: 'Notes numériques', average: 'Moyenne', median: 'Médiane', highest: 'Maximum', lowest: 'Minimum',
     distribution: 'Répartition des notes', compare: 'Moyennes des classes', selected: 'Classe sélectionnée',
+    middleHalf: 'Q1-Q3', deviation: 'Écart-type', subjectHeading: 'Par matière et évaluation',
+    subjectIntro: 'Les types d’évaluation restent séparés. Les lignes sont classées par moyenne; le nombre de notes est indiqué.',
+    subject: 'Matière', assessment: 'Évaluation', semester: 'Semestre du PDF', mean: 'Moyenne', qRange: 'Q1-Q3', range: 'Étendue',
     entryCount: '{count} notes numériques publiées',
-    caveat: 'Chaque note numérique publiée est comptée une fois. Un étudiant peut apparaître dans plusieurs matières : ces chiffres décrivent les notes, pas les moyennes des étudiants ni une moyenne GPA. Les valeurs publiées, y compris négatives, sont conservées.',
+    caveat: 'Chaque note numérique publiée est comptée une fois. Les étudiants peuvent apparaître dans plusieurs matières et évaluations. Les moyennes de classe regroupent les notes disponibles sans pondération; les comparaisons entre classes sont descriptives, pas comparables à une moyenne finale d’étudiant. Les valeurs source, y compris négatives, sont conservées.',
     unavailable: 'Les données des classes sont temporairement indisponibles.', empty: 'Aucune note numérique approuvée pour le moment.',
   },
 };
@@ -54,7 +60,7 @@ export function ClassAnalyticsClient({ data }: { data: ClassAnalytics }) {
         </div>
         {selected && <>
           <section className={styles.stats} aria-label={selected.label}>
-            {[ [t.entries, fmt(selected.count)], [t.average, fmt(selected.average)], [t.median, fmt(selected.median)], [t.highest, fmt(selected.highest)], [t.lowest, fmt(selected.lowest)] ].map(([label, value]) => <div className={styles.stat} key={label}><span>{label}</span><strong>{value}</strong></div>)}
+            {[ [t.entries, fmt(selected.count)], [t.average, fmt(selected.average)], [t.median, fmt(selected.median)], [t.middleHalf, `${fmt(selected.q1)}-${fmt(selected.q3)}`], [t.deviation, fmt(selected.standardDeviation)], [t.highest, fmt(selected.highest)], [t.lowest, fmt(selected.lowest)] ].map(([label, value]) => <div className={styles.stat} key={label}><span>{label}</span><strong>{value}</strong></div>)}
           </section>
           <section className={styles.charts}>
             <article className={styles.chartPanel}>
@@ -72,6 +78,17 @@ export function ClassAnalyticsClient({ data }: { data: ClassAnalytics }) {
                 </div>)}
               </div>
             </article>
+          </section>
+          <section className={styles.subjectPanel}>
+            <div className={styles.subjectHeader}><h2>{t.subjectHeading}</h2><p>{t.subjectIntro}</p></div>
+            <div className={styles.subjectTableWrap}>
+              <table className={styles.subjectTable}>
+                <thead><tr><th>{t.subject}</th><th>{t.assessment}</th><th>{t.semester}</th><th>{t.entries}</th><th>{t.mean}</th><th>{t.median}</th><th>{t.qRange}</th><th>{t.range}</th></tr></thead>
+                <tbody>{selected.subjects.map((item) => <tr key={`${item.normalizedSubject}|${item.assessment}|${item.semester}`}>
+                  <td>{item.subject}</td><td>{item.assessment}</td><td>{item.semester}</td><td>{item.count}</td><td>{fmt(item.average)}</td><td>{fmt(item.median)}</td><td>{fmt(item.q1)}-{fmt(item.q3)}</td><td>{fmt(item.lowest)}-{fmt(item.highest)}</td>
+                </tr>)}</tbody>
+              </table>
+            </div>
           </section>
           <p className={styles.caveat}>{t.caveat}</p>
         </>}
