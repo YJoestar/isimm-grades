@@ -66,10 +66,16 @@
   padding-inline: var(--space-6);
 }
 
-.searchHint {
-  max-width: 660px;
-  margin-top: var(--space-3);
-  color: var(--color-on-ink-muted);
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.heroAction {
+  min-height: 44px;
+  padding-inline: var(--space-5);
 }
 
 .motif {

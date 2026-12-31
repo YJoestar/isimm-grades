@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, UserCircle2 } from 'lucide-react';
 import { useSettings } from '@/components/SettingsProvider';
 import { ArchitecturalRule } from '@/components/ArchitecturalRule';
 import { programmeFamilies, programmeLabel } from '@/data/archive';
@@ -50,7 +50,16 @@ export default function HomeClient({ summary }: { summary: ArchiveSummary }) {
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           </form>
-          <p className={`mark-hint ${styles.searchHint}`}>{d.brand.independenceShort}</p>
+          <div className={styles.heroActions}>
+            <Link href="/name-select" className={`mark-button mark-button--primary ${styles.heroAction}`}>
+              <UserCircle2 size={16} aria-hidden="true" />
+              Claim your name
+            </Link>
+            <Link href="/account" className={`mark-button ${styles.heroAction}`}>
+              Profile tracker
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
         <ArchitecturalRule className={styles.motif} />
@@ -95,8 +104,9 @@ export default function HomeClient({ summary }: { summary: ArchiveSummary }) {
             <p className={styles.sectionBody}>{d.home.sourceBody}</p>
           </div>
         </section>
-      </div>
-    </div>
+          </div>
+          <p className={`mark-hint ${styles.searchHint}`}>{d.brand.independenceShort}</p>
+        </div>
   );
 }
 
