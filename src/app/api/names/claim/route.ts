@@ -93,6 +93,9 @@ export async function POST(request: Request) {
   if (candidateError || !candidate) {
     return NextResponse.json({ error: 'candidateNotFound' }, { status: 404, headers: NO_STORE });
   }
+  if (action === 'claim' && candidate.candidate_status !== 'available') {
+    return NextResponse.json({ error: 'candidateUnavailable' }, { status: 409, headers: NO_STORE });
+  }
 
   try {
     if (action === 'claim') {

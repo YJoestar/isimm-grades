@@ -6,6 +6,7 @@ usable text layer are reported as unextractable and routed to review.
 
 from __future__ import annotations
 
+import math
 import os
 import re
 import sys
@@ -20,6 +21,7 @@ if _HERE not in sys.path:
 import pypdfium2 as pdfium  # noqa: E402
 
 from models import (  # noqa: E402
+    ExtractionError,
     ExtractionStatus,
     ExtractedGradeRow,
     ExtractedName,
@@ -124,42 +126,169 @@ def classify_grade(raw: str | None) -> tuple[GradeKind, float | None]:
     numeric_text = trimmed.replace("\u00a0", "").replace(" ", "").replace(",", ".")
     try:
         value = float(numeric_text)
+        if not math.isfinite(value):
+            return GradeKind.UNPARSED, None
         return GradeKind.NUMERIC, value
     except ValueError:
         return GradeKind.UNPARSED, None
 
 
-def extract_table_rows(page_text: str, page_number: int) -> list[dict[str, Any]]:
-    """Attempt to detect grade-table rows from plain text.
+_GROUP_START = re.compile(r"^(TD|GEX|EEA)", re.IGNORECASE)
 
-    This is a heuristic fallback used when coordinate-aware extraction is not
-    available. It looks for lines that contain a name-like pattern followed by
-    a grade-like token. Results are flagged for review.
+
+def _looks_like_group(token: str) -> bool:
+    """Heuristic: a group/code token such as TD1-EEA1, TD-DEROG, GEX1, EEA1GEX1."""
+    upper = token.upper()
+    if _GROUP_START.match(upper):
+        return True
+    return ("TD" in upper and "-" in upper) or bool(re.fullmatch(r"GEX\d+", upper))
+
+
+def _is_grade_token(token: str | None) -> bool:
+    """A grade cell is numeric, ABS/absent, dash, N/A, or blank."""
+    if token is None:
+        return False
+    text = token.strip()
+    if text == "":
+        return True
+    if text in ("-", "\u2013", "\u2014", "\u00d7"):
+        return True
+    upper = text.upper()
+    if upper in ("ABS", "ABSENT", "AB.", "ABS."):
+        return True
+    # Kept as unparsed so OCR-damaged "ABS" values remain visible for review.
+    if upper == "BS":
+        return True
+    if upper in ("N/A", "NA", "N\\A", "NEANT", "NEANT."):
+        return True
+    numeric = text.replace("\u00a0", "").replace(" ", "").replace(",", ".")
+    try:
+        value = float(numeric)
+        return math.isfinite(value)
+    except ValueError:
+        return False
+
+
+def parse_grade_data_line(line: str, page_number: int) -> dict[str, Any] | None:
+    """Parse one whitespace-delimited grade-sheet data row.
+
+    Expected layout (ISIMM DS sheets):
+        matricule NOM prenom... note GrpEns GrpExam
+    where note is numeric/ABS/dash and the last one or two tokens are group
+    codes. The matricule is used for layout detection only and is NOT returned
+    for persistence (schema has no matricule column).
     """
-    rows: list[dict[str, Any]] = []
-    lines = page_text.splitlines()
-    row_number = 0
-    for line in lines:
-        stripped = line.strip()
-        if not stripped:
+    tokens = line.split()
+    if len(tokens) < 4:
+        return None
+    # Header/metadata lines do not start with a numeric matricule.
+    if not re.fullmatch(r"\d+", tokens[0]):
+        return None
+
+    # PDF text layers sometimes remove the space between a name and its grade
+    # (for example "RANIM7.5" or "ABDERRAHMENABS"). Split only grade-shaped
+    # suffixes on a name token; do not split class/group codes such as ING3,
+    # PSD1, TD1, or GEX1.
+    suffix_pattern = re.compile(
+        r"^(.+?)(ABSENT|ABS\.?|AB\.?|N/A|NEANT|BS|\d{1,2}(?:[.,]\d{1,2})?)$",
+        re.IGNORECASE,
+    )
+    code_prefix = re.compile(r"^(?:TD|GEX|EEA|CPI|ING|MP|MR|PSD|MIM|TIC|INF|SE)\d", re.IGNORECASE)
+    for index in range(2, len(tokens)):
+        token = tokens[index]
+        if _is_grade_token(token):
             continue
-        grade_match = re.search(
-            r"\b(\d{1,2}(?:[.,]\d{1,2})?|ABS|-|)\b\s*$", stripped
+        match = suffix_pattern.fullmatch(token)
+        if not match or code_prefix.match(token):
+            continue
+        prefix, suffix = match.groups()
+        if not prefix:
+            continue
+        suffix_upper = suffix.upper()
+        has_group_tail = any(
+            re.match(r"^(?:TD|GEX|EEA|CPI|ING|MP|MR|PSD|MIM|TIC|INF|SE)\w*", tail, re.IGNORECASE)
+            for tail in tokens[index + 1:]
         )
-        if not grade_match:
+        is_named_grade = suffix_upper in {"ABS", "ABS.", "ABSENT", "AB", "AB.", "N/A", "NEANT", "BS"}
+        if not is_named_grade and (not has_group_tail and "." not in suffix and "," not in suffix):
             continue
-        name_part = stripped[: grade_match.start()].strip()
-        if not name_part:
-            continue
-        row_number += 1
-        rows.append({
-            "page": page_number,
-            "source_row": row_number,
-            "raw_line": stripped,
-            "name_part": name_part,
-            "grade_raw": grade_match.group(1),
-        })
+        tokens[index:index + 1] = [prefix, suffix]
+        break
+
+    # The grade column precedes class and group columns in these sheets. Read
+    # the first grade-shaped token after the name so separated class codes
+    # (for example "MRGL 2") cannot overwrite a grade earlier in the row.
+    grade_idx = next(
+        (
+            index for index in range(2, len(tokens))
+            if _is_grade_token(tokens[index])
+            and tokens[index] not in ("-", "\u2013", "\u2014", "\u00d7")
+        ),
+        -1,
+    )
+    if grade_idx < 0:
+        # Dash is a valid grade, but it also appears as a separator before the
+        # final group field ("grade class - exam-group"). Use it only when no
+        # numeric/absence value exists anywhere in the row.
+        grade_idx = next(
+            (index for index in range(2, len(tokens)) if tokens[index] in ("-", "\u2013", "\u2014", "\u00d7")),
+            -1,
+        )
+    if grade_idx < 2:
+        return None
+
+    name_tokens = tokens[1:grade_idx]
+    # Some layouts include a CIN column between matricule and the name. CIN is
+    # never persisted; discard an 8-digit value if it appears in this region.
+    name_tokens = [token for token in name_tokens if not re.fullmatch(r"\d{8}", token)]
+    name_tokens = [token.lstrip("\u064b\u064c\u064d\u064e\u064f\u0650\u0651\u0652") for token in name_tokens]
+    grade_raw = tokens[grade_idx]
+    if not name_tokens or not _is_grade_token(grade_raw):
+        return None
+
+    family_name = name_tokens[0]
+    first_name = " ".join(name_tokens[1:]) if len(name_tokens) > 1 else ""
+    full_name = " ".join(name_tokens)
+    return {
+        "page": page_number,
+        "source_row": None,  # caller assigns the running row number
+        "raw_line": line.strip(),
+        "first_name_raw": first_name or None,
+        "family_name_raw": family_name,
+        "full_name_raw": full_name,
+        "grade_raw": grade_raw,
+        "groups": [token for token in tokens[grade_idx + 1:] if token not in ("-", "\u2013", "\u2014")],
+    }
+
+
+def _parse_grade_data_lines(page_text: str, page_number: int) -> list[dict[str, Any]]:
+    """Parse rows and join names/grades split onto a continuation line."""
+    lines = [line.strip() for line in page_text.splitlines() if line.strip()]
+    rows: list[dict[str, Any]] = []
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        parsed = parse_grade_data_line(line, page_number)
+        if parsed is None and re.match(r"^\d+\s+\S+", line) and index + 1 < len(lines):
+            combined = f"{line} {lines[index + 1]}"
+            parsed = parse_grade_data_line(combined, page_number)
+            if parsed is not None:
+                index += 1
+        if parsed is not None:
+            parsed["source_row"] = len(rows) + 1
+            rows.append(parsed)
+        index += 1
     return rows
+
+
+def extract_table_rows(page_text: str, page_number: int) -> list[dict[str, Any]]:
+    """Extract grade-table rows from a page using structured parsing.
+
+    Replaces the previous line/regex heuristic, which matched header lines and
+    returned empty grades. Only true data rows (numeric matricule + name + a
+    valid grade cell) are returned.
+    """
+    return _parse_grade_data_lines(page_text, page_number)
 
 
 def detect_name_columns(page_text: str) -> dict[str, int | None]:
@@ -192,78 +321,22 @@ def detect_name_columns(page_text: str) -> dict[str, int | None]:
 def extract_names_from_text(page_text: str, page_number: int) -> list[ExtractedName]:
     """Extract student names from a page of text.
 
-    Looks for Nom/Prénom column patterns. Falls back to heuristic line
-    parsing when column detection fails. All results are raw extractions
-    with source spelling preserved.
+    Uses the same structured row parser as extract_table_rows so names and
+    grade rows always agree on which lines are students. Returns one name per
+    data row; headers and course prose yield nothing.
     """
     names: list[ExtractedName] = []
-    columns = detect_name_columns(page_text)
-    lines = page_text.splitlines()
-    row_number = 0
-
-    if columns["nom"] is not None or columns["prenom"] is not None:
-        for line in lines:
-            stripped = line.strip()
-            if not stripped:
-                continue
-            row_number += 1
-            first_name = ""
-            family_name = ""
-            if columns["prenom"] is not None and columns["nom"] is not None:
-                prenom_pos = columns["prenom"]
-                nom_pos = columns["nom"]
-                if prenom_pos < nom_pos:
-                    first_name = stripped[prenom_pos:nom_pos].strip()
-                    family_name = stripped[nom_pos:].strip()
-                else:
-                    family_name = stripped[nom_pos:prenom_pos].strip()
-                    first_name = stripped[prenom_pos:].strip()
-            elif columns["nom"] is not None:
-                family_name = stripped[columns["nom"]:].strip()
-            elif columns["prenom"] is not None:
-                first_name = stripped[columns["prenom"]:].strip()
-            full_name = " ".join([p for p in [first_name, family_name] if p]).strip()
-            if full_name:
-                names.append(
-                    ExtractedName(
-                        first_name_raw=first_name,
-                        family_name_raw=family_name,
-                        full_name_raw=full_name,
-                        page=page_number,
-                        source_row=row_number,
-                        name_parse_status=NameParseStatus.PARSED,
-                    )
-                )
-    else:
-        # Heuristic fallback: look for lines that look like "Name Grade"
-        for line in lines:
-            stripped = line.strip()
-            if not stripped:
-                continue
-            grade_match = re.search(r"\b(\d{1,2}(?:[.,]\d)?|ABS|-)\s*$", stripped)
-            if not grade_match:
-                continue
-            name_part = stripped[: grade_match.start()].strip()
-            if len(name_part) < 2:
-                continue
-            row_number += 1
-            parts = name_part.split(" ", 1)
-            if len(parts) == 2:
-                first_name, family_name = parts
-            else:
-                first_name = ""
-                family_name = name_part
-            full_name = name_part
-            names.append(
-                ExtractedName(
-                    first_name_raw=first_name,
-                    family_name_raw=family_name,
-                    full_name_raw=full_name,
-                    page=page_number,
-                    source_row=row_number,
-                    name_parse_status=NameParseStatus.UNPARSED,
-                )
+    for parsed in _parse_grade_data_lines(page_text, page_number):
+        names.append(
+            ExtractedName(
+                first_name_raw=parsed["first_name_raw"],
+                family_name_raw=parsed["family_name_raw"],
+                full_name_raw=parsed["full_name_raw"],
+                page=page_number,
+                source_row=parsed["source_row"],
+                name_parse_status=NameParseStatus.PARSED,
             )
+        )
     return names
 
 

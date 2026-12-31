@@ -82,6 +82,7 @@ class ImportStaging:
     names: list[StagedName] = field(default_factory=list)
     grade_rows: list[dict[str, Any]] = field(default_factory=list)
     name_candidate_links: list[dict[str, Any]] = field(default_factory=list)
+    persistence_files: list[dict[str, Any]] = field(default_factory=list)
     duplicates_detected: int = 0
 
 

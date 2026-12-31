@@ -17,7 +17,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-from extractor import extract_document, extract_names_from_text, classify_grade  # noqa: E402
+from extractor import extract_document, extract_names_from_text, extract_table_rows, classify_grade  # noqa: E402
 from importer import (  # noqa: E402
     ImportStaging,
     build_batch_result,
@@ -99,6 +99,7 @@ def run_pipeline(
         file_records=file_records,
         names_extracted=names_extracted_total,
     )
+    result.persistence_files = staging.persistence_files  # attached for payload/CLI
     return result
 
 
@@ -145,8 +146,8 @@ def process_file(
     # Stage 5: Document classification
     classification = classify_document(pages_text)
 
-    # Stage 6: Metadata extraction
-    metadata = extract_document_metadata(pages_text, classification)
+    # Stage 6: Metadata extraction (programme from folder path, subject/assessment from text)
+    metadata = extract_document_metadata(pages_text, classification, relative_path)
 
     # Stage 7: Student-name extraction
     names: list = []
@@ -165,10 +166,9 @@ def process_file(
                 for raw in raw_rows:
                     row_number += 1
                     grade_kind, grade_decimal = classify_grade(raw.get("grade_raw"))
-                    name_parts = raw.get("name_part", "").split(" ", 1)
-                    first_name = name_parts[0] if len(name_parts) > 0 else ""
-                    family_name = name_parts[1] if len(name_parts) > 1 else ""
-                    full_name = raw.get("name_part", "")
+                    first_name = raw.get("first_name_raw") or ""
+                    family_name = raw.get("family_name_raw") or ""
+                    full_name = raw.get("full_name_raw") or ""
                     fp = hashlib_grade_fingerprint(
                         content_sha256, page.page_number, row_number,
                         first_name, family_name, raw.get("grade_raw")
@@ -180,13 +180,15 @@ def process_file(
                         "family_name_raw": family_name or None,
                         "full_name_raw": full_name or None,
                         "normalized_full_name": normalize_for_search(full_name) if full_name else None,
-                        "name_parse_status": NameParseStatus.UNPARSED,
+                        "name_parse_status": NameParseStatus.PARSED,
                         "grade_raw_text": raw.get("grade_raw"),
                         "grade_value_kind": grade_kind,
                         "grade_decimal": grade_decimal,
                         "parser_confidence": 0.5,
                         "source_row_fingerprint": fp,
                         "academic_context": metadata,
+                        "groups": raw.get("groups", []),
+                        "candidate_key": (f"{normalize_for_search(full_name)}|{metadata.get('programme_family')}" if full_name else None),
                         "warnings": [],
                         "errors": [],
                     })())
@@ -197,6 +199,7 @@ def process_file(
         normalized_names.append({
             "display_name": normalize_display(name.full_name_raw),
             "normalized_name": normalize_for_search(name.full_name_raw),
+            "full_name_raw": name.full_name_raw,
             "first_name_raw": name.first_name_raw,
             "family_name_raw": name.family_name_raw,
             "page": name.page,
@@ -259,14 +262,13 @@ def process_file(
                 "programme_family": metadata.get("programme_family"),
                 "subject": metadata.get("subject_raw"),
                 "assessment": metadata.get("assessment_raw"),
-                "page": n["page"],
-                "source_row": n["source_row"],
             },
             source_occurrence={
                 "source_path": source_path,
                 "source_filename": source_filename,
                 "page": n["page"],
                 "source_row": n["source_row"],
+                "full_name": n.get("full_name_raw"),
                 "display_name": n["display_name"],
             },
         )
@@ -292,6 +294,40 @@ def process_file(
                 review_status="needs_review" if validation.review_required else "approved",
                 academic_context=row.academic_context,
             )
+
+    # Persistence payload for this file (consumed by the API/populate layer).
+    persistence_file = {
+        "source_filename": source_filename,
+        "relative_path": relative_path,
+        "content_sha256": content_sha256,
+        "byte_size": byte_size,
+        "page_count": page_count,
+        "metadata": metadata,
+        "status": file_status.value if hasattr(file_status, "value") else str(file_status),
+        "extraction_status": extraction_status.value if hasattr(extraction_status, "value") else str(extraction_status),
+        "names_extracted": len(names),
+        "grade_rows_extracted": len(grade_rows),
+        "grade_rows": [
+            {
+                "page": row.page,
+                "source_row": row.source_row,
+                "first_name_raw": row.first_name_raw,
+                "family_name_raw": row.family_name_raw,
+                "full_name_raw": row.full_name_raw,
+                "normalized_full_name": row.normalized_full_name,
+                "name_parse_status": row.name_parse_status.value if hasattr(row.name_parse_status, "value") else str(row.name_parse_status),
+                "grade_raw_text": row.grade_raw_text,
+                "grade_value_kind": row.grade_value_kind.value if hasattr(row.grade_value_kind, "value") else str(row.grade_value_kind),
+                "grade_decimal": row.grade_decimal,
+                "parser_confidence": row.parser_confidence,
+                "source_row_fingerprint": row.source_row_fingerprint,
+                "candidate_key": row.candidate_key,
+                "groups": row.groups,
+            }
+            for row in grade_rows
+        ],
+    }
+    staging.persistence_files.append(persistence_file)
 
     return ImportFileRecord(
         source_path=source_path,
@@ -366,4 +402,5 @@ def pipeline_to_api_payload(result: ImportBatchResult) -> dict[str, Any]:
             }
             for r in result.file_records
         ],
+        "persistence_files": getattr(result, "persistence_files", []),
     }

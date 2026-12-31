@@ -26,6 +26,23 @@
   overflow-wrap: anywhere;
 }
 
+.viewer {
+  width: 100%;
+  min-height: min(78vh, 900px);
+  margin-bottom: var(--space-8);
+  overflow: hidden;
+  border: var(--border-hairline);
+  border-radius: var(--radius-group);
+  background: var(--color-surface);
+}
+
+.viewer iframe {
+  display: block;
+  width: 100%;
+  min-height: min(78vh, 900px);
+  border: 0;
+}
+
 .facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

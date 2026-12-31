@@ -15,6 +15,7 @@ import { checkRateLimit, clientKeyFromHeaders } from '@/lib/auth/rate-limit';
 import { createServiceRoleClient } from '@/lib/supabase/admin';
 import { getAuthenticatedUser } from '@/lib/supabase/server';
 import { getFeatureFlags } from '@/lib/config/flags';
+import { persistImport } from '@/lib/ingestion/persist-import';
 
 const NO_STORE = { 'Cache-Control': 'private, no-store' };
 
@@ -154,6 +155,13 @@ if (!batchError && batch && result.file_records) {
             error_details: record.error_details,
           }));
           await serviceClient.from('import_file_records').insert(fileRows);
+        }
+        // Persist documents/grades/candidates when pipeline emitted persistence files.
+        if (result.persistence_files) {
+          const persisted = await persistImport(result, serviceClient);
+          if (persisted.errors.length) {
+            console.error('persistImport errors:', persisted.errors);
+          }
         }
       } catch (dbErr) {
         // DB persistence failure does not invalidate the pipeline result.

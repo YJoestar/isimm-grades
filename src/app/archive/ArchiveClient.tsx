@@ -8,7 +8,7 @@ import { useSettings } from '@/components/SettingsProvider';
 import {
   programmeFamilies,
   programmeLabel,
-  syntheticDocuments,
+  type ArchiveDocument,
   type CoreProgrammeFamily,
   type DocumentStatus,
 } from '@/data/archive';
@@ -54,7 +54,7 @@ function statusBadgeClass(status: DocumentStatus): string {
   }
 }
 
-export function ArchiveClient() {
+export function ArchiveClient({ documents }: { documents: ArchiveDocument[] }) {
   const { dictionary: d } = useSettings();
   const router = useRouter();
   const pathname = usePathname();
@@ -92,32 +92,32 @@ export function ArchiveClient() {
   }, [filtersOpen]);
 
   const levels = useMemo(
-    () => collectedValues(syntheticDocuments.map((document) => document.level.value)),
-    [],
+    () => collectedValues(documents.map((document) => document.level.value)),
+    [documents],
   );
   const years = useMemo(
-    () => collectedValues(syntheticDocuments.map((document) => document.academicYear.value)),
-    [],
+    () => collectedValues(documents.map((document) => document.academicYear.value)),
+    [documents],
   );
   const pdfSemesters = useMemo(
-    () => collectedValues(syntheticDocuments.map((document) => document.declaredSemester.value)),
-    [],
+    () => collectedValues(documents.map((document) => document.declaredSemester.value)),
+    [documents],
   );
   const folderSemesters = useMemo(
-    () => collectedValues(syntheticDocuments.map((document) => document.folderSemester.value)),
-    [],
+    () => collectedValues(documents.map((document) => document.folderSemester.value)),
+    [documents],
   );
   const subjects = useMemo(
-    () => collectedValues(syntheticDocuments.map((document) => document.subject.value)),
-    [],
+    () => collectedValues(documents.map((document) => document.subject.value)),
+    [documents],
   );
   const assessments = useMemo(
-    () => collectedValues(syntheticDocuments.map((document) => document.assessment.value)),
-    [],
+    () => collectedValues(documents.map((document) => document.assessment.value)),
+    [documents],
   );
   const results = useMemo(
     () =>
-      filterDocuments(syntheticDocuments, {
+      filterDocuments(documents, {
         q,
         programme,
         level,
@@ -128,7 +128,7 @@ export function ArchiveClient() {
         assessment,
         status,
       }),
-    [q, programme, level, academicYear, declaredSemester, folderSemester, subject, assessment, status],
+    [documents, q, programme, level, academicYear, declaredSemester, folderSemester, subject, assessment, status],
   );
 
   function updateParams(next: Record<string, string>) {

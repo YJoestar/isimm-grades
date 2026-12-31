@@ -52,7 +52,7 @@ export interface ArchiveDocument {
   lastIndexedAt: string | null;
   status: DocumentStatus;
   rows: GradeRow[];
-  synthetic: true;
+  synthetic: boolean;
 }
 
 export interface ResultRecord {

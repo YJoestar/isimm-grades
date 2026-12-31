@@ -66,6 +66,7 @@ export async function GET(request: Request) {
          source_row_count, created_at, updated_at`
       )
       .ilike('display_name', `%${q.replace(/'/g, "''")}%`)
+      .eq('candidate_status', 'available')
       .order('display_name')
       .limit(MAX_RESULTS);
 
@@ -83,6 +84,7 @@ export async function GET(request: Request) {
          source_row_count`
       )
       .ilike('normalized_full_name', `%${normalizedQ.replace(/'/g, "''")}%`)
+      .eq('candidate_status', 'available')
       .order('display_name')
       .limit(MAX_RESULTS);
 

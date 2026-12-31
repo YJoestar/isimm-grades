@@ -58,10 +58,35 @@ def detect_programme_family(text: str) -> str | None:
     return None
 
 
+def detect_programme_from_path(relative_path: str | None) -> str | None:
+    """Derive the programme family from the archive folder structure.
+
+    Folder layout: Semestre<N>/<Cycle>/<Programme>/<Level>/<file>.pdf, e.g.
+    Semestre1/Licence/EEA/EEA1/... -> licence; Cycle preparatoire/CPI1 ->
+    preparatory; Cycle Ingenieur/ING INFO/ING1 -> engineering; Mastere -> master.
+    """
+    if not relative_path:
+        return None
+    path = relative_path.lower()
+    if "mastere" in path or "master" in path:
+        return "master"
+    if "cycle ingenieur" in path or "ing info" in path or "ing micro" in path or "/ing" in path:
+        return "engineering"
+    if "cycle preparatoire" in path or "cpi" in path:
+        return "preparatory"
+    if "licence" in path:
+        return "licence"
+    return None
+
+
 def detect_field(text: str, patterns: list[str]) -> str | None:
     for pattern in patterns:
         match = re.search(pattern, text, re.IGNORECASE)
         if match:
+            # Prefer the first capture group when the pattern has one, so the
+            # returned value does not include the label (e.g. "Matière").
+            if match.groups() and match.group(1) is not None:
+                return match.group(1).strip()
             return match.group(0).strip()
     return None
 
@@ -109,32 +134,53 @@ def classify_document(pages_text: list[str]) -> DocumentClassification:
 
 
 def extract_document_metadata(
-    pages_text: list[str], classification: DocumentClassification
+    pages_text: list[str],
+    classification: DocumentClassification,
+    relative_path: str | None = None,
 ) -> dict[str, Any]:
-    """Extract document-level metadata from PDF text.
+    """Extract document-level metadata from PDF text and source path.
 
-    Only fields that can be reliably identified from the source text are
-    returned. Unknown fields are omitted rather than inferred.
+    Only fields that can be reliably identified from the source text/path are
+    returned. Unknown fields are omitted rather than inferred. The matricule is
+    never included (schema has no matricule column).
     """
     combined = "\n".join(pages_text)
     metadata: dict[str, Any] = {}
 
-    if classification.programme_family:
-        metadata["programme_family"] = classification.programme_family
+    # Programme family: prefer the folder structure, fall back to text detection.
+    programme = detect_programme_from_path(relative_path) or classification.programme_family
+    if programme:
+        metadata["programme_family"] = programme
 
-    subject = detect_field(
+    # Subject: from the "Matière <subject> <assessment>" line (no colon used).
+    subject_line = detect_field(
         combined,
-        [r"mati\u00e8re\s*[:\-]\s*([^\n]+)", r"subject\s*[:\-]\s*([^\n]+)", r"module\s*[:\-]\s*([^\n]+)"],
+        [r"mati\u00e8re\s+([^\n]+)", r"subject\s*[:\-]\s*([^\n]+)", r"module\s*[:\-]\s*([^\n]+)"],
     )
-    if subject:
-        metadata["subject_raw"] = subject
+    if subject_line:
+        # Split a trailing assessment token (DS/TP/OR/Examen/CC/contrôle) off the subject.
+        assessment_in_line = detect_field(
+            subject_line,
+            [r"\b(DS\d*|TD\d*|OR\d*|TP\d*|Examen|CC|Contr\u00f4le|Contrat)\b$"],
+        )
+        subject_clean = re.sub(
+            r"\s+\b(DS\d*|TD\d*|OR\d*|TP\d*|Examen|CC|Contr\u00f4le|Contrat)\b\s*$",
+            "",
+            subject_line,
+        ).strip()
+        if subject_clean:
+            metadata["subject_raw"] = subject_clean
+        if assessment_in_line:
+            metadata["assessment_raw"] = assessment_in_line
 
-    assessment = detect_field(
-        combined,
-        [r"(\bDS\b|\bTP\b|\bOral\b|\bExamen\b|\bCC\b|\bcontrat\b|\bcontr\u00f4le\b)"],
-    )
-    if assessment:
-        metadata["assessment_raw"] = assessment
+    # Fallback assessment when not captured on the subject line.
+    if "assessment_raw" not in metadata:
+        assessment = detect_field(
+            combined,
+            [r"(\bDS\b|\bTP\b|\bOral\b|\bExamen\b|\bCC\b|\bcontrat\b|\bcontr\u00f4le\b)"],
+        )
+        if assessment:
+            metadata["assessment_raw"] = assessment
 
     teacher = detect_field(
         combined,
@@ -152,7 +198,7 @@ def extract_document_metadata(
 
     semester = detect_field(
         combined,
-        [r"semestre\s*[:\-]\s*([^\n]+)", r"semester\s*[:\-]\s*([^\n]+)"],
+        [r"semestre\s*[:\-]\s*([^\n]+)", r"semester\s*[:\-]\s*([^\n]+)", r"semestre\s+(\S+)"],
     )
     if semester:
         metadata["semester_declared"] = semester
