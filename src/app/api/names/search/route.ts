@@ -11,7 +11,6 @@
 import { NextResponse } from 'next/server';
 import { checkRateLimit, clientKeyFromHeaders } from '@/lib/auth/rate-limit';
 import { createServiceRoleClient } from '@/lib/supabase/admin';
-import { getAuthenticatedUser } from '@/lib/supabase/server';
 
 const NO_STORE = { 'Cache-Control': 'private, no-store' };
 const MIN_QUERY_LENGTH = parseInt(process.env.NAME_SEARCH_MIN_CHARS ?? '1', 10);
@@ -19,10 +18,7 @@ const MAX_RESULTS = parseInt(process.env.NAME_SEARCH_MAX_RESULTS ?? '15', 10);
 const RATE_LIMIT_PER_MINUTE = parseInt(process.env.NAME_SEARCH_RATE_LIMIT_PER_MINUTE ?? '10', 10);
 
 export async function GET(request: Request) {
-  const user = await getAuthenticatedUser();
-  if (!user) {
-    return NextResponse.json({ error: 'unauthenticated' }, { status: 401, headers: NO_STORE });
-  }
+  // Allow unauthenticated name suggestions for the login flow.
 
   const rateKey = `name-search:${clientKeyFromHeaders(await new Headers(request.headers))}`;
   const limited = checkRateLimit(rateKey, RATE_LIMIT_PER_MINUTE, 60_000);

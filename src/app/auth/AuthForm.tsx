@@ -1,7 +1,6 @@
 'use client';
 
-import Link from 'next/link';
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import { useSettings } from '@/components/SettingsProvider';
 import { isSupabasePublicConfigured } from '@/lib/supabase/config';
 import { signInAction, signUpAction, type AuthActionState } from './actions';
@@ -17,6 +16,21 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
     isSignUp ? signUpAction : signInAction,
     initialState,
   );
+  const [name, setName] = useState('');
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+
+  async function onNameChange(value: string) {
+    setName(value);
+    if (value.trim().length < 1) { setSuggestions([]); return; }
+    try {
+      const res = await fetch(`/api/names/search?q=${encodeURIComponent(value.trim())}`, { cache: 'no-store' });
+      if (!res.ok) { setSuggestions([]); return; }
+      const data = await res.json();
+      setSuggestions((data.candidates ?? []).map((c: { display_name: string }) => c.display_name));
+    } catch {
+      setSuggestions([]);
+    }
+  }
 
   return (
     <div className={`mark-container ${styles.page}`}>
@@ -50,7 +64,20 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
               autoComplete="name"
               required
               disabled={!configured || isPending}
+              value={name}
+              onChange={(e) => onNameChange(e.target.value)}
             />
+            {suggestions.length > 0 && (
+              <ul className={styles.suggestions}>
+                {suggestions.map((s) => (
+                  <li key={s}>
+                    <button type="button" className={styles.suggestion} onClick={() => { setName(s); setSuggestions([]); }}>
+                      {s}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           <button
             type="submit"
@@ -79,12 +106,6 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
           </div>
         )}
 
-        <p className={styles.switch}>
-          {isSignUp ? d.auth.accountHint : d.auth.createHint}{' '}
-          <Link href={isSignUp ? '/sign-in' : '/sign-up'}>
-            {isSignUp ? d.auth.signInAction : d.auth.signUpAction}
-          </Link>
-        </p>
       </section>
     </div>
   );

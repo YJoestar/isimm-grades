@@ -34,7 +34,28 @@
   margin-top: var(--space-4);
 }
 
-.switch {
+.suggestions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: var(--border-hairline);
+  border-radius: var(--radius-group);
+  max-height: 200px;
+  overflow: auto;
+}
+
+.suggestion {
+  width: 100%;
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.suggestion:hover {
+  background: var(--color-brand-soft);
+}
   margin-top: var(--space-6);
   padding-top: var(--space-4);
   border-top: var(--border-hairline);
