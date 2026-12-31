@@ -102,13 +102,13 @@ export function NameSelectClient() {
     }
   }, []);
 
-  useEffect(() => {
+  const handleQueryChange = (value: string) => {
+    setQuery(value);
     if (abortRef.current) abortRef.current.abort();
     const controller = new AbortController();
     abortRef.current = controller;
-    searchNames(query.trim(), controller.signal);
-    return () => controller.abort();
-  }, [query, searchNames]);
+    searchNames(value.trim(), controller.signal);
+  };
 
   const handleClaim = async (candidateId: string, displayName: string) => {
     if (!window.confirm(`Claim "${displayName}" as your student name?`)) return;
@@ -200,7 +200,7 @@ export function NameSelectClient() {
             type="text"
             placeholder={d.account.searchPlaceholder || 'Type your full name…'}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => handleQueryChange(e.target.value)}
             disabled={searchLoading}
             autoComplete="off"
           />
