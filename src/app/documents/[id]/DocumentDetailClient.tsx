@@ -5,6 +5,8 @@ import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { useSettings } from '@/components/SettingsProvider';
 import type { ArchiveDocument, Provenance, ProvenanceField } from '@/data/archive';
 import { programmeLabel } from '@/data/archive';
+import type { DocumentAnalytics as DocumentAnalyticsData } from '@/lib/analytics/documents';
+import { DocumentAnalytics } from './DocumentAnalytics';
 import styles from './document.module.css';
 
 function provenanceLabel(provenance: Provenance, d: ReturnType<typeof useSettings>['dictionary']): string {
@@ -22,7 +24,7 @@ function statusBadgeClass(status: string): string {
   return 'mark-badge mark-badge--danger';
 }
 
-export function DocumentDetailClient({ doc }: { doc: ArchiveDocument | null }) {
+export function DocumentDetailClient({ doc, analysis }: { doc: ArchiveDocument | null; analysis: DocumentAnalyticsData }) {
   const { dictionary: d } = useSettings();
   if (!doc) {
     return (
@@ -75,6 +77,7 @@ export function DocumentDetailClient({ doc }: { doc: ArchiveDocument | null }) {
       </div>
 
       {!doc.sourceUrl && <p className={styles.note}>{d.document.noLiveLinkNote}</p>}
+      <DocumentAnalytics data={analysis} />
       <section className={styles.section} aria-labelledby="metadata-heading">
         <h2 id="metadata-heading" className={styles.sectionTitle}>{d.document.metadataHeading}</h2>
         <div className="mark-table-wrap"><table className="mark-table">

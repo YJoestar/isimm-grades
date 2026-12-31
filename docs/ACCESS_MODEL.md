@@ -42,7 +42,9 @@ Do not authenticate with a student's name. Names are not unique or secret. Retur
 
 ## 5. What an account can read
 
-The dashboard shows records linked to the candidate group(s) that account selected. Every record must carry source filename, version/hash, PDF page, source row, original name and raw grade notation.
+The account dashboard may show descriptive aggregate analysis for candidate groups that account actively selected. Queries must validate the signed-in account and scope claims to its user ID. Public per-PDF analysis may show aggregate numeric mark and class statistics but must never show individual names or ranks.
+
+Profile analytics are based on self-claimed, unverified names. The warning that another account can select the same name must appear next to the analysis. Do not present it as private identity proof or an official transcript. Keep assessment types separate in subject breakdowns; class-wide averages combine available mark entries and are descriptive rather than like-for-like student averages.
 
 Never call the page an official transcript or complete academic history. Use “Records linked to your selected name” / “Résultats associés au nom sélectionné”. Explain that the archive may be incomplete and that name linking is not verified.
 

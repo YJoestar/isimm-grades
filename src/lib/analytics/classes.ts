@@ -42,15 +42,16 @@ const BAND_DEFINITIONS = [
   { label: '16-17.9', matches: (n: number) => n >= 16 && n < 18 },
   { label: '18+', matches: (n: number) => n >= 18 },
 ];
-function specialityFor(row: GradeLinkRow['candidate']): string | null {
-  const cohort = row.cohort_context ?? '';
-  if (/^(MP|MR)/i.test(cohort) || row.programme_family_id !== 'engineering') return null;
-  const tokens = (row.group_context ?? '').split(';').map((part) => part.trim().toUpperCase());
-  if (tokens.includes('GL') && tokens.includes('INFO')) return 'GL+INFO';
-  if (tokens.includes('GL')) return 'GL';
-  if (tokens.some((part) => ['MIC', 'MICR', 'ELEC'].includes(part))) return 'MIC';
-  if (tokens.includes('INFO')) return 'INFO';
-  return null;
+export function academicClassLabel(context: { cohort_context: string | null; group_context: string | null; programme_family_id: string | null }): string {
+  const cohort = context.cohort_context ?? 'Unknown class';
+  if (/^(MP|MR)/i.test(cohort) || context.programme_family_id !== 'engineering') return cohort;
+  const tokens = (context.group_context ?? '').split(';').map((part) => part.trim().toUpperCase());
+  let speciality: string | null = null;
+  if (tokens.includes('GL') && tokens.includes('INFO')) return `${cohort} / GL+INFO`;
+  if (tokens.includes('GL')) speciality = 'GL';
+  else if (tokens.some((part) => ['MIC', 'MICR', 'ELEC'].includes(part))) speciality = 'MIC';
+  else if (tokens.includes('INFO')) speciality = 'INFO';
+  return speciality ? `${cohort} / ${speciality}` : cohort;
 }
 function getMedian(sorted: number[]): number {
   const middle = Math.floor(sorted.length / 2);
@@ -110,9 +111,7 @@ export async function getClassAnalytics(): Promise<ClassAnalytics> {
   for (const row of links) {
     const grade = row.grade;
     if (grade.grade_value_kind !== 'numeric' || grade.review_status !== 'approved' || grade.grade_decimal === null) continue;
-    const cohort = row.candidate.cohort_context ?? 'Unknown';
-    const speciality = specialityFor(row.candidate);
-    const label = speciality ? `${cohort} / ${speciality}` : cohort;
+    const label = academicClassLabel(row.candidate);
     const values = valuesByClass.get(label) ?? [];
     values.push(grade.grade_decimal);
     valuesByClass.set(label, values);

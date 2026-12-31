@@ -3,14 +3,18 @@
 import Link from 'next/link';
 import { useSettings } from '@/components/SettingsProvider';
 import { signOutAction } from '@/app/auth/actions';
+import { ProfileAnalyticsPanel } from './ProfileAnalyticsPanel';
+import type { ProfileAnalytics } from '@/lib/analytics/profiles';
 import styles from './account.module.css';
 
 export function AccountClient({
   signedIn,
   nameClaimEnabled,
+  profileAnalytics,
 }: {
   signedIn: boolean;
   nameClaimEnabled: boolean;
+  profileAnalytics: ProfileAnalytics;
 }) {
   const { dictionary: d } = useSettings();
 
@@ -36,22 +40,13 @@ export function AccountClient({
       </div>
 
       <div>
-        <section className={styles.section} aria-labelledby="unverified-notice">
+        <ProfileAnalyticsPanel data={profileAnalytics} signedIn={signedIn} nameClaimEnabled={nameClaimEnabled} />
+        {!nameClaimEnabled && <section className={styles.section} aria-labelledby="unverified-notice">
           <div className="mark-notice mark-notice--accent" role="note">
-            <h2 id="unverified-notice" className={styles.sectionTitle}>
-              {nameClaimEnabled ? d.account.title : d.account.featureDisabledTitle}
-            </h2>
+            <h2 id="unverified-notice" className={styles.sectionTitle}>{d.account.featureDisabledTitle}</h2>
             <p>{d.account.featureDisabledBody}</p>
           </div>
-        </section>
-
-        <section className={styles.section} aria-labelledby="radar-title">
-          <h2 id="radar-title" className={styles.sectionTitle}>
-            {d.account.radarTitle}
-          </h2>
-          <p className={styles.sectionBody}>{d.account.radarDisabledBody}</p>
-          <p className="mark-hint">{d.account.unverifiedNotice}</p>
-        </section>
+        </section>}
       </div>
     </div>
   );

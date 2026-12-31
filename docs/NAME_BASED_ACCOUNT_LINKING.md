@@ -108,7 +108,7 @@ Recommended semantics:
 
 ## 7. What the account sees
 
-The dashboard should show only grade rows connected to that account's selected candidate group(s), subject to the product's approved access mode.
+The account dashboard may show aggregate analysis for grade rows connected to that account's active selected candidate group(s). The server must validate the signed-in user and scope every query to `profile_name_claims.user_id = auth.uid()`; never accept candidate IDs from the browser as authorization. Public per-PDF analysis is aggregate-only and contains no student names or individual ranks.
 
 Every record retains:
 
@@ -120,7 +120,7 @@ Every record retains:
 - original grade notation (`ABS`, blank, dash, numeric, unparsed);
 - parser review status.
 
-Do not calculate averages, coefficients, final grades, validation, credits, ranking, projections or statistics. The no-calculation exclusion applies regardless of whether the user has a profile.
+Allowed descriptive analysis is limited to source mark entries: count, average, median, quartiles, standard deviation, distribution, and subject/assessment/semester or document breakdowns. Do not calculate coefficients, final grades, validation, credits, projections, or student rankings. Class averages combine available assessments and are descriptive, not like-for-like student averages. Profile analysis is based on self-claimed records and must display the unverified identity warning beside the analysis. It is not confidential proof that the marks belong to the account holder.
 
 Label the page **“Records linked to your selected name”** / **“Résultats associés au nom sélectionné”**, not “verified results”, “official transcript” or “complete student record”.
 
