@@ -44,6 +44,20 @@ No fake user counts, engagement stats or academic statistics.
 - Do not allow admins to change the configured root folder casually; it is environment-controlled and fixed to the one supplied source.
 - If the source permissions change, show state and stop downloading.
 
+## 4b. Local import runner (simulation)
+
+The admin import page (`/admin/import`) operates the reference Python pipeline through `/api/import/run`, `/api/import/history` and `/api/import/retry`. It is available only when `ADMIN_SYNC_ENABLED` is true and the actor is an admin.
+
+Operations:
+
+- **Dry run** — extract and classify, no database writes. Use first on any new source.
+- **Names-only** — import candidate metadata without grade publication.
+- **Full** — import names, metadata and parsed grade records (local development only).
+- **History** — list past batches with per-file results and counts.
+- **Retry** — re-run previously failed/review-required files from a batch (idempotent by content hash).
+
+Safe summary: each batch returns counts and a safe summary only — no raw marks, CIN, matricule or full row payloads. The current archive (course manuals) yields all files `review_required` and 0 grade records; that is expected and is not a failure. See DATASET_IMPORT_AUDIT.md, LOCAL_INGESTION_SIMULATION.md and IMPORT_VALIDATION.md.
+
 ## 5. PDF and name-candidate review queue
 
 Each item shows:

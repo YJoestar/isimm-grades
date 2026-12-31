@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
 import { checkRateLimit, clientKeyFromHeaders } from '@/lib/auth/rate-limit';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { getFeatureFlags } from '@/lib/config/flags';
 
 type AuthMessageKey = keyof Dictionary['auth'];
 
@@ -89,7 +90,8 @@ export async function signUpAction(
   }
   if (created) {
     revalidatePath('/', 'layout');
-    redirect('/account');
+    const flags = getFeatureFlags();
+    redirect(flags.nameClaim ? '/name-select' : '/account');
   }
   return { message: 'serviceUnavailable', tone: 'error' };
 }

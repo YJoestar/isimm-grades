@@ -106,6 +106,8 @@ const en = {
     loading: 'Loading documents…',
     unknown: 'Unknown',
     notStated: 'Not stated in source',
+    refresh: 'Refresh',
+    retry: 'Retry failed',
   },
   results: {
     title: 'My Results',
@@ -332,6 +334,12 @@ const en = {
     sessionUnavailable: 'Your session could not be verified. Please sign in again.',
     adminAccess: 'Administration',
     signOut: 'Sign out',
+    claimUnverified: 'Self-claimed (unverified)',
+    claimVerified: 'Verified',
+    searchPlaceholder: 'Type your full name…',
+    nameResults: 'Name search results',
+    claimedNames: 'Your name claims',
+    revoke: 'Revoke',
   },
   notFound: {
     title: 'Page not found',
@@ -447,6 +455,8 @@ const fr: Dictionary = {
     loading: 'Chargement des documents…',
     unknown: 'Inconnu',
     notStated: 'Non renseigné dans la source',
+    refresh: 'Actualiser',
+    retry: 'Réessayer',
   },
   results: {
     title: 'Mes résultats',
@@ -672,6 +682,12 @@ const fr: Dictionary = {
     sessionUnavailable: 'Votre session n’a pas pu être vérifiée. Veuillez vous reconnecter.',
     adminAccess: 'Administration',
     signOut: 'Se déconnecter',
+    claimUnverified: 'Revendiqué par l’utilisateur (non vérifié)',
+    claimVerified: 'Vérifié',
+    searchPlaceholder: 'Saisissez votre nom complet…',
+    nameResults: 'Résultats de recherche de noms',
+    claimedNames: 'Vos revendications de nom',
+    revoke: 'Révoquer',
   },
   notFound: {
     title: 'Page introuvable',

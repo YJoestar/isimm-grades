@@ -155,6 +155,27 @@ Issue category, document reference, optional page, description, user ID if signe
 
 Admin action type, target entity, timestamp, request correlation ID and reason. Exclude raw marks, CIN, passwords, auth tokens and full row payloads.
 
+### `import_batches`
+
+Local ingestion run tracking (server-only, service-role writes):
+
+- batch ID, trigger type (`manual`, scheduled, retry), import mode (`dry_run`, `names_only`, `full`), environment;
+- status (`running`, `completed`, `partial`, `failed`), start/end timestamps;
+- counts: files discovered/processed/failed/skipped, names extracted/imported, duplicates detected, grade records imported;
+- error code and a safe summary containing no student marks, CIN, matricule or full row payloads;
+- optional link to the source archive root/provider used for the run.
+
+### `import_file_records`
+
+Per-file result for an import batch (server-only, service-role writes):
+
+- batch ID, source path/filename, SHA-256 content hash, byte size, PDF page count;
+- file status (`discovered`, `processed`, `failed`, `skipped`, `review_required`) and extraction status;
+- counts: names extracted, grade rows extracted, warnings, errors;
+- error/warning details; pipeline stage reached.
+
+These tables record operational history only. They are not a source of grade content and must not expose names, marks or CIN beyond what the source row itself already does.
+
 ## 3. Name normalization and candidate grouping
 
 - Preserve `first_name_raw`, `family_name_raw`, `full_name_raw`.
@@ -214,3 +235,13 @@ Supabase RLS documentation: https://supabase.com/docs/guides/database/postgres/r
 ## 8. Retention
 
 Delete temporary PDF downloads and extraction scratch files after import. Keep source hashes/version metadata and audit history only for an approved retention period. Support account deletion, claim revocation, source takedown and deletion/correction requests according to the confirmed legal process.
+
+## 9. Local ingestion pipeline (simulation)
+
+The reference ingestion pipeline is a Python implementation under `src/ingestion/` invoked by the server-only API routes (`/api/import/run`, `/api/import/history`, `/api/import/retry`). It is source-agnostic through a `DocumentSource` abstraction; the current implementation uses `LocalArchiveProvider` over a local ZIP-extracted folder (`LOCAL_ARCHIVE_ROOT`).
+
+Stages (13): discovery → file hashing → duplicate detection → text extraction → document classification → metadata extraction → name extraction → grade-row extraction → normalization → validation → staging/deduplication → persistence → reporting.
+
+The pipeline is read-only against the source archive. It never mutates source PDFs and never computes academic aggregates. Dry run (`dry_run`) performs extraction and classification without database writes; `names_only` imports candidate metadata without grade publication; `full` is restricted to local development (`ADMIN_SYNC_ENABLED`). Re-running the same content is idempotent via content hashes and unique constraints.
+
+See `LOCAL_INGESTION_SIMULATION.md`, `DATASET_IMPORT_AUDIT.md`, `NAME_EXTRACTION.md` and `IMPORT_VALIDATION.md` for the observed dataset, extraction results and validation behaviour.

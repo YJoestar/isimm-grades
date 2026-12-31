@@ -1,0 +1,259 @@
+.page {
+  padding-block: var(--space-10) var(--space-16);
+}
+
+.header {
+  margin-bottom: var(--space-8);
+}
+
+.title {
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  letter-spacing: -0.04em;
+  margin-bottom: var(--space-2);
+}
+
+.subtitle {
+  color: var(--color-ink-muted);
+  margin-bottom: 0;
+}
+
+.section {
+  border-top: var(--border-hairline);
+  padding-block: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.section:first-child {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 0;
+}
+
+.sectionTitle {
+  font-size: 1.25rem;
+  margin-bottom: var(--space-2);
+}
+
+.sectionBody {
+  color: var(--color-ink-muted);
+  margin-bottom: var(--space-5);
+}
+
+.modeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.modeButton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.modeButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.modeButton:not(:disabled):hover {
+  border-color: var(--color-accent);
+}
+
+.modeHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.modeName {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.modeDisabled {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-ink-muted);
+}
+
+.modeDesc {
+  font-size: 0.875rem;
+  color: var(--color-ink-muted);
+  line-height: 1.5;
+  margin-bottom: var(--space-3);
+}
+
+.modeWarning {
+  font-size: 0.75rem;
+  color: var(--color-warn);
+  margin-bottom: 0;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  color: var(--color-ink-muted);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.resultCard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  margin-top: var(--space-5);
+}
+
+.resultHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.resultLabel {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-ink-muted);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.toolbar {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.empty {
+  color: var(--color-ink-muted);
+  padding: var(--space-6);
+  text-align: center;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.mark-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.mark-table th {
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  border-bottom: var(--border-hairline);
+}
+
+.mark-table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-hairline);
+}
+
+.mark-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  margin-top: var(--space-4);
+}
+
+.notice--error {
+  background: color-mix(in srgb, var(--color-danger), 8%);
+  border: 1px solid color-mix(in srgb, var(--color-danger), 20%);
+  color: var(--color-danger);
+}
+
+.notice--warning {
+  background: color-mix(in srgb, var(--color-warn), 8%);
+  border: 1px solid color-mix(in srgb, var(--color-warn), 20%);
+  color: var(--color-warn);
+}
+
+.notice--success {
+  background: color-mix(in srgb, var(--color-success), 8%);
+  border: 1px solid color-mix(in srgb, var(--color-success), 20%);
+  color: var(--color-success);
+}
+
+.icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.mark-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.15em 0.5em;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.mark-badge--success {
+  background: color-mix(in srgb, var(--color-success), 10%);
+  color: var(--color-success);
+}
+
+.mark-badge--warning {
+  background: color-mix(in srgb, var(--color-warn), 10%);
+  color: var(--color-warn);
+}
+
+.mark-badge--danger {
+  background: color-mix(in srgb, var(--color-danger), 10%);
+  color: var(--color-danger);
+}
+
+.mark-badge--brand {
+  background: color-mix(in srgb, var(--color-accent), 10%);
+  color: var(--color-accent);
+}
+
+.mark-muted {
+  color: var(--color-ink-muted);
+}

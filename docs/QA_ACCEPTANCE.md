@@ -121,3 +121,23 @@ Test 320px, 375px, 768px and 1440px.
 ## 9. Release report
 
 Every release report must state actual tests run, tests not run, open bugs, feature flags, sync freshness, legal/hosting gate status, self-claim limitations, free-tier quotas and known extraction limitations. Never claim production-ready unless the release gates pass.
+
+## 10. Phase verification (actual, 2026-12-31)
+
+Verification performed for the local ingestion simulation and name-selection flow (not a production release):
+
+- TypeScript typecheck (`tsc --noEmit`): pass.
+- ESLint (`eslint .`): pass (no errors).
+- Vitest (`vitest run`): 28 tests across 7 files, all passing.
+- Production build (`next build`): success; routes include `/admin/import`, `/name-select`, `/api/import/{run,history,retry}`, `/api/names/{search,claim}`.
+- Ingestion dry run (`src/ingestion/cli.py`): 3 PDFs discovered, all classified `review_required` (course manuals, no grade-sheet structure), 366 name-like hits (all false positives), 0 grade rows. Safe quarantine confirmed.
+
+Not yet run / not claimed:
+
+- RLS verification against a live Supabase instance (`node scripts/verify-rls.mjs`) requires credentials and a seeded DB; not run in this pass.
+- End-to-end real grade-sheet ingestion and real name search require the production source and privacy/source-permission/hosting gates to pass.
+- Playwright browser flows have not been executed in this pass.
+
+Known dataset limitation: the local archive contains course manuals, not grade sheets. Real name candidates and grade records must come from the compliant source before the `/name-select` flow can be shown with real data. See DATASET_IMPORT_AUDIT.md and NAME_EXTRACTION.md.
+
+Every release report must state actual tests run, tests not run, open bugs, feature flags, sync freshness, legal/hosting gate status, self-claim limitations, free-tier quotas and known extraction limitations. Never claim production-ready unless the release gates pass.

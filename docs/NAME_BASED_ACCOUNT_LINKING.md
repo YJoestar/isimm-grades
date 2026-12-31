@@ -30,6 +30,10 @@ Do not use the student's name as the authentication credential. Names are not un
 
 Returning users sign in with email/password. Do not require them to search and choose a name on every login.
 
+### Implementation status
+
+The onboarding step is implemented as the `/name-select` page, reached automatically after sign-up when `NAME_CLAIM_ENABLED` is true (otherwise the app continues to `/account`). It calls the bounded `/api/names/search` (authenticated, minimum length, rate-limited, max 15 results) and `/api/names/claim` (self-claimed, server-fixed status). Claims are read back via `GET /api/names/claim` and can be revoked by the user. The admin review/import side is at `/admin/import`.
+
 ## 3. Auth configuration and no-verification choice
 
 Use Supabase Auth email + password. The owner does not want institutional/student verification.

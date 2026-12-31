@@ -41,3 +41,5 @@ venv/
 *.tsbuildinfo
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+# Generated visual-review screenshots and review output
+artifacts/
