@@ -1,18 +1,14 @@
-import { Suspense } from 'react';
-import { syntheticResults } from '@/data/archive';
-import { ResultsClient } from './ResultsClient';
-import { ResultsSkeleton } from './ResultsSkeleton';
+import { connection } from 'next/server';
+import { ClassAnalyticsClient } from './ClassAnalyticsClient';
+import { getClassAnalytics } from '@/lib/analytics/classes';
 
 export const metadata = {
-  title: 'My Results — M-ARK',
-  description:
-    'Source-linked ISIMM grade records with original notation, provenance and document references.',
+  title: 'Class performance ? M-ARK',
+  description: 'Live class-level analysis of published numeric mark entries from indexed ISIMM grade sheets.',
 };
 
-export default function ResultsPage() {
-  return (
-    <Suspense fallback={<ResultsSkeleton />}>
-      <ResultsClient records={syntheticResults} />
-    </Suspense>
-  );
+export default async function ResultsPage() {
+  await connection();
+  const data = await getClassAnalytics();
+  return <ClassAnalyticsClient data={data} />;
 }

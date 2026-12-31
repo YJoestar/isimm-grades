@@ -50,6 +50,9 @@ const en = {
     limitsHeading: 'What this tool cannot tell you',
     limitsBody:
       'No averages, coefficients, credits, pass/fail decisions, rankings or predictions are calculated. Account name selection is a self-claimed, unverified association — not proof of student identity.',
+    liveDocuments: 'indexed source documents',
+    liveMarks: 'approved numeric mark entries',
+    exploreAnalysis: 'Explore class analysis',
     sampleBadge: 'Synthetic sample archive',
     sampleNote:
       'This build runs on fabricated sample records only. No real student names, marks or personal data are present.',
@@ -398,7 +401,10 @@ const fr: Dictionary = {
       'Un seul dossier public Google Drive constitue la source. Chaque document est indexé avec son nom de fichier, sa version et ses références de page. La notation d’origine est conservée : ABS, cellules vides et tirets ne sont jamais convertis en zéro.',
     limitsHeading: 'Ce que cet outil ne peut pas établir',
     limitsBody:
-      'Aucune moyenne, coefficient, crédit, décision de validation, classement ou prédiction n’est calculé. La sélection d’un nom dans le compte est une association déclarée par l’utilisateur et non vérifiée — elle ne prouve pas l’identité de l’étudiant.',
+      'Les moyennes et distributions par classe sont calculées depuis les notes numériques approuvées. Elles décrivent les notes publiées, pas les moyennes des étudiants. Le nom du compte est déclaratif et ne prouve pas l’identité.',
+    liveDocuments: 'documents sources indexes',
+    liveMarks: 'notes numeriques approuvees',
+    exploreAnalysis: 'Voir l analyse des classes',
     sampleBadge: 'Échantillon d’archives synthétique',
     sampleNote:
       'Cette version fonctionne uniquement avec des enregistrements fictifs. Aucun nom, note ou donnée personnelle réelle n’est présent.',
