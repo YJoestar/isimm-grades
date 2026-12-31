@@ -69,7 +69,7 @@ export function NameSelectClient() {
   }, [fetchClaimed]);
 
   const searchNames = useCallback(async (q: string) => {
-    if (q.length < 3) {
+    if (q.length < 2) {
       setCandidates([]);
       setSearchError(null);
       return;
@@ -102,7 +102,7 @@ export function NameSelectClient() {
     if (searchTimeout.current) clearTimeout(searchTimeout.current);
     searchTimeout.current = setTimeout(() => {
       searchNames(query.trim());
-    }, 300);
+    }, 100);
     return () => {
       if (searchTimeout.current) clearTimeout(searchTimeout.current);
     };
