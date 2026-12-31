@@ -47,7 +47,7 @@ export function NameSelectClient() {
   const [claimingId, setClaimingId] = useState<string | null>(null);
   const [claimed, setClaimed] = useState<ClaimedName[]>([]);
   const [claimError, setClaimError] = useState<string | null>(null);
-  const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   const fetchClaimed = useCallback(async () => {
     try {
@@ -68,8 +68,8 @@ export function NameSelectClient() {
     fetchClaimed();
   }, [fetchClaimed]);
 
-  const searchNames = useCallback(async (q: string) => {
-    if (q.length < 2) {
+  const searchNames = useCallback(async (q: string, signal?: AbortSignal) => {
+    if (q.length < 1) {
       setCandidates([]);
       setSearchError(null);
       return;
@@ -80,7 +80,9 @@ export function NameSelectClient() {
       const res = await fetch(`/api/names/search?q=${encodeURIComponent(q)}`, {
         headers: { Accept: 'application/json' },
         cache: 'no-store',
+        signal,
       });
+      if (signal?.aborted) return;
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         setSearchError(err.error ?? 'searchFailed');
@@ -88,24 +90,24 @@ export function NameSelectClient() {
         return;
       }
       const data = await res.json();
+      if (signal?.aborted) return;
       setCandidates(data.candidates ?? []);
     } catch (err: unknown) {
+      if ((err as { name?: string })?.name === 'AbortError') return;
       const message = err instanceof Error ? err.message : String(err);
       setSearchError(message);
       setCandidates([]);
     } finally {
-      setSearchLoading(false);
+      if (!signal?.aborted) setSearchLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (searchTimeout.current) clearTimeout(searchTimeout.current);
-    searchTimeout.current = setTimeout(() => {
-      searchNames(query.trim());
-    }, 100);
-    return () => {
-      if (searchTimeout.current) clearTimeout(searchTimeout.current);
-    };
+    if (abortRef.current) abortRef.current.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    searchNames(query.trim(), controller.signal);
+    return () => controller.abort();
   }, [query, searchNames]);
 
   const handleClaim = async (candidateId: string, displayName: string) => {
