@@ -80,6 +80,7 @@ export function NameSelectClient({
       }
       if (res.status === 401 || code === 'unauthenticated') {
         setFeedback({ tone: 'error', text: d.auth.anonymousAuthFailed });
+        router.push('/sign-in');
         return;
       }
       if (res.status === 403 || code === 'forbidden') {

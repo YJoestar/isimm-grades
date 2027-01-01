@@ -133,13 +133,19 @@ export function AccountClient({
               </section>
             ) : (
               <section className={styles.section} aria-labelledby="no-selection-heading">
-                <h2 id="no-selection-heading" className={styles.sectionTitle}>
-                  {d.account.noSelectionTitle}
-                </h2>
-                <p className={styles.sectionBody}>{d.account.noSelectionBody}</p>
-                <Link href="/name-select" className="mark-button mark-button--primary">
-                  {d.account.selectNameAction}
-                </Link>
+                <div className={styles.profileHero}>
+                  <div className={styles.avatar} aria-hidden="true">{initials}</div>
+                  <div className={styles.profileHeroBody}>
+                    <p className={styles.profileKicker}>{d.account.title}</p>
+                    <h2 id="no-selection-heading" className={styles.profileName}>{d.account.noSelectionTitle}</h2>
+                    <p className={styles.sectionBody} style={{ marginTop: '0.75rem', marginBottom: 0 }}>{d.account.noSelectionBody}</p>
+                  </div>
+                  <div className={styles.profileHeroAction}>
+                    <Link href="/name-select" className="mark-button mark-button--primary">
+                      {d.account.selectNameAction}
+                    </Link>
+                  </div>
+                </div>
               </section>
             )}
 
