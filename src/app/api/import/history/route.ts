@@ -1,10 +1,8 @@
-'use server';
-
 /**
  * Import history API route.
  *
- * Lists previous import batches with their file records. Admin-only.
- * Returns operational metrics only (no student PII).
+ * Lists previous import batches with non-sensitive file record counters.
+ * Admin-only. Never returns local file paths, filenames or parser error text.
  */
 
 import { NextResponse } from 'next/server';
@@ -13,7 +11,10 @@ import { checkRateLimit, clientKeyFromHeaders } from '@/lib/auth/rate-limit';
 import { createServiceRoleClient } from '@/lib/supabase/admin';
 import { getAuthenticatedUser } from '@/lib/supabase/server';
 
-const NO_STORE = { 'Cache-Control': 'private, no-store' };
+const NO_STORE: Record<string, string> = {
+  'Cache-Control': 'private, no-store',
+  'X-Content-Type-Options': 'nosniff',
+};
 
 interface ImportBatch {
   id: string;
@@ -40,10 +41,12 @@ async function requireAdmin(headers: Headers) {
 }
 
 export async function GET(request: Request) {
-  const requestHeaders = await new Headers(request.headers);
+  const requestHeaders = new Headers(request.headers);
   const auth = await requireAdmin(requestHeaders);
   if ('error' in auth) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status, headers: NO_STORE });
+    const headers: Record<string, string> = { ...NO_STORE };
+    if (auth.retryAfter) headers['Retry-After'] = String(auth.retryAfter);
+    return NextResponse.json({ error: auth.error }, { status: auth.status, headers });
   }
 
   const serviceClient = createServiceRoleClient();
@@ -52,8 +55,11 @@ export async function GET(request: Request) {
   }
 
   const { searchParams } = new URL(request.url);
-  const limit = Math.min(parseInt(searchParams.get('limit') ?? '20', 10), 100);
-  const offset = Math.max(parseInt(searchParams.get('offset') ?? '0', 10), 0);
+  const requestedLimit = Number.parseInt(searchParams.get('limit') ?? '20', 10);
+  const requestedOffset = Number.parseInt(searchParams.get('offset') ?? '0', 10);
+  const limit = Number.isFinite(requestedLimit) ? Math.min(Math.max(requestedLimit, 1), 100) : 20;
+  const offset = Number.isFinite(requestedOffset) ? Math.max(requestedOffset, 0) : 0;
+  const requestId = crypto.randomUUID();
 
   try {
     const { data: batches, error } = await serviceClient
@@ -82,21 +88,44 @@ export async function GET(request: Request) {
       .range(offset, offset + limit - 1);
 
     if (error) {
-      return NextResponse.json({ error: 'queryFailed', message: error.message }, { status: 500, headers: NO_STORE });
+      console.error('import history batches query failed', requestId);
+      return NextResponse.json(
+        { error: 'queryFailed', requestId },
+        { status: 500, headers: NO_STORE },
+      );
     }
 
     const batchIds = (batches ?? []).map((b: ImportBatch) => b.id);
     const fileRecords: ImportFileRecord[] = [];
     if (batchIds.length > 0) {
+      // Explicit non-identifying columns only: no source_path, source_filename,
+      // error_message, warning_details or error_details.
       const { data: records, error: recordsError } = await serviceClient
         .from('import_file_records')
-        .select('*')
+        .select(`
+          id,
+          import_batch_id,
+          byte_size,
+          page_count,
+          status,
+          extraction_status,
+          names_extracted,
+          grade_rows_extracted,
+          warnings_count,
+          errors_count,
+          created_at
+        `)
         .in('import_batch_id', batchIds)
         .order('created_at', { ascending: false });
 
-      if (!recordsError) {
-        for (const record of records ?? []) fileRecords.push(record as ImportFileRecord);
+      if (recordsError) {
+        console.error('import history file records query failed', requestId);
+        return NextResponse.json(
+          { error: 'queryFailed', requestId },
+          { status: 500, headers: NO_STORE },
+        );
       }
+      for (const record of records ?? []) fileRecords.push(record as ImportFileRecord);
     }
 
     // Attach file records to batches.
@@ -113,10 +142,10 @@ export async function GET(request: Request) {
     }));
 
     return NextResponse.json({ batches: result, count: result.length }, { headers: NO_STORE });
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
+  } catch {
+    console.error('import history failed unexpectedly', requestId);
     return NextResponse.json(
-      { error: 'queryFailed', message },
+      { error: 'queryFailed', requestId },
       { status: 500, headers: NO_STORE },
     );
   }

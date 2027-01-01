@@ -5,7 +5,7 @@
 - Next.js App Router + TypeScript.
 - Vercel Hobby initially, subject to non-commercial-use eligibility and quota review.
 - Supabase PostgreSQL for application data.
-- Supabase Auth for email/password accounts.
+- Supabase Auth anonymous sessions for name-only access. This does not verify identity or provide account recovery.
 - `@supabase/ssr` and `@supabase/supabase-js` for cookie-backed Next.js integration.
 - Python worker for Google Drive discovery and PDF extraction.
 - One configured Google Drive folder only.
@@ -21,10 +21,10 @@ Student browser
       |
       v
 Next.js App (Vercel)
-  |-- Supabase Auth (email + password)
+  |-- Supabase Auth (anonymous name-only session)
   |-- SSR cookies / server-validated user
   |-- archive search and document pages
-  |-- authenticated name-candidate search
+  |-- rate-limited, bounded name-candidate search
   |-- user profile and self-claim routes
   |-- account-scoped record views
   |-- in-app notifications / push preference UI

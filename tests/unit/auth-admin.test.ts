@@ -41,4 +41,29 @@ describe('single-admin authorization', () => {
   it('fails closed when neither trusted source is configured', () => {
     expect(isAdminUser(user(), {})).toBe(false);
   });
+
+  it('denies anonymous users even when pinned or app_metadata says admin', () => {
+    const anonPinned = user({ id: pinned, is_anonymous: true } as Partial<User>);
+    expect(isAdminUser(anonPinned, { ADMIN_USER_ID: pinned })).toBe(false);
+
+    const anonProvider = user({
+      id: pinned,
+      is_anonymous: true,
+      app_metadata: { role: 'admin', provider: 'anonymous' },
+    } as Partial<User>);
+    expect(isAdminUser(anonProvider, { ADMIN_USER_ID: pinned })).toBe(false);
+
+    const providerOnly = user({
+      app_metadata: { role: 'admin', provider: 'anonymous' },
+    });
+    expect(isAdminUser(providerOnly, {})).toBe(false);
+  });
+
+  it('allows a non-anonymous pinned admin', () => {
+    expect(
+      isAdminUser(user({ id: pinned, is_anonymous: false, app_metadata: { provider: 'email' } } as Partial<User>), {
+        ADMIN_USER_ID: pinned,
+      }),
+    ).toBe(true);
+  });
 });

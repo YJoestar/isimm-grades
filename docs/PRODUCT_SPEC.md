@@ -85,7 +85,7 @@ It is an independent student-built platform, not an official university informat
 
 ### Journey A: create account and link name
 
-1. Register/sign in with Supabase Auth email/password.
+1. Enter a name from the grade archive to start an anonymous Supabase session.
 2. Search name in the corpus derived from all grade PDFs.
 3. Review candidate context (programme/level/cohort/group only where available).
 4. Select a candidate.

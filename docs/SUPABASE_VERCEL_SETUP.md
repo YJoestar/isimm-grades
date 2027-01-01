@@ -82,15 +82,14 @@ Sources:
 
 ## 5. Auth configuration chosen for this product
 
-Student identity verification and account authentication are separate:
+The requested access model uses anonymous Supabase sessions started by a name-only lookup:
 
 - **No ISIMM email check, student-card check, matricule verification or administrator approval is required to claim a name.**
-- Students create a normal Supabase Auth account using email + password.
-- The product's low-friction MVP may disable Supabase's `Confirm Email` setting, so a confirmation email is not required. This means Supabase treats any submitted email as confirmed; it does not prove that the user owns the email address.
-- Show a short warning that a mistyped or inaccessible email can make account recovery difficult. Users must use an email they control even though the app does not verify student status.
-- A future email confirmation or Google OAuth can improve account recovery/security, but neither proves that the person is the student named in a grade sheet.
+- Anyone who knows a listed name can start a session using it. This does not prove that the visitor is the student named in a grade sheet.
+- The anonymous session is retained by that browser's auth cookies. There is no email/password recovery or cross-device login by name.
+- Keep the impersonation and session-loss warning visible. Do not describe the name as a credential that verifies identity.
 
-Supabase explicitly documents that disabling `Confirm Email` implicitly confirms an email address without checking ownership. This is an intentional convenience trade-off, not an identity-verification method.
+No email address or password is collected by this flow.
 
 Source: https://supabase.com/docs/guides/auth/general-configuration
 

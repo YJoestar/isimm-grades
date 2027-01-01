@@ -2,15 +2,9 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { getPublicSupabaseConfig } from './config';
+import { composeTimeoutFetch } from './fetch';
 
 const AUTH_TIMEOUT_MS = 5000;
-
-function serverFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-  return fetch(input, {
-    ...init,
-    signal: AbortSignal.timeout(AUTH_TIMEOUT_MS),
-  });
-}
 
 export async function createServerSupabaseClient(): Promise<SupabaseClient | null> {
   if (typeof window !== 'undefined') {
@@ -21,7 +15,7 @@ export async function createServerSupabaseClient(): Promise<SupabaseClient | nul
 
   const cookieStore = await cookies();
   return createServerClient(config.url, config.publishableKey, {
-    global: { fetch: serverFetch },
+    global: { fetch: composeTimeoutFetch(AUTH_TIMEOUT_MS) },
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -32,7 +26,7 @@ export async function createServerSupabaseClient(): Promise<SupabaseClient | nul
             cookieStore.set(name, value, options);
           });
         } catch {
-          // Server Components cannot mutate cookies; middleware refreshes sessions.
+          // Server Components cannot mutate cookies; proxy refreshes sessions.
         }
       },
     },
@@ -49,4 +43,21 @@ export async function getAuthenticatedUser(): Promise<User | null> {
   } catch {
     return null;
   }
+}
+
+export type SessionContext =
+  | { status: 'unauthenticated'; user: null }
+  | { status: 'anonymous'; user: User }
+  | { status: 'permanent'; user: User };
+
+/**
+ * Server-verified session classification. Anonymous Supabase users have
+ * Postgres role `authenticated` and JWT/user flag `is_anonymous: true`.
+ */
+export async function getAuthenticatedSessionContext(): Promise<SessionContext> {
+  const user = await getAuthenticatedUser();
+  if (!user) return { status: 'unauthenticated', user: null };
+  const isAnonymous =
+    user.is_anonymous === true || user.app_metadata?.provider === 'anonymous';
+  return isAnonymous ? { status: 'anonymous', user } : { status: 'permanent', user };
 }

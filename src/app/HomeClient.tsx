@@ -50,13 +50,14 @@ export default function HomeClient({ summary }: { summary: ArchiveSummary }) {
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           </form>
+
           <div className={styles.heroActions}>
-            <Link href="/name-select" className={`mark-button mark-button--primary ${styles.heroAction}`}>
+            <Link href="/sign-in" className={`mark-button mark-button--primary ${styles.heroAction}`}>
               <UserCircle2 size={16} aria-hidden="true" />
-              Claim your name
+              {d.home.nameSignInAction}
             </Link>
             <Link href="/account" className={`mark-button ${styles.heroAction}`}>
-              Profile tracker
+              {d.home.accountAction}
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
@@ -65,11 +66,21 @@ export default function HomeClient({ summary }: { summary: ArchiveSummary }) {
         <ArchitecturalRule className={styles.motif} />
       </section>
 
-      {summary.status === 'ready' && <section className={styles.liveSummary} aria-label="Live archive totals">
-        <div><strong>{summary.documents.toLocaleString()}</strong><span>{d.home.liveDocuments}</span></div>
-        <div><strong>{summary.numericMarks.toLocaleString()}</strong><span>{d.home.liveMarks}</span></div>
-        <Link href="/results" className={styles.analysisLink}>{d.home.exploreAnalysis} <ArrowRight size={16} aria-hidden="true" /></Link>
-      </section>}
+      {summary.status === 'ready' && (
+        <section className={styles.liveSummary} aria-label={d.home.liveSummaryLabel}>
+          <div>
+            <strong>{summary.documents.toLocaleString()}</strong>
+            <span>{d.home.liveDocuments}</span>
+          </div>
+          <div>
+            <strong>{summary.numericMarks.toLocaleString()}</strong>
+            <span>{d.home.liveMarks}</span>
+          </div>
+          <Link href="/results" className={styles.analysisLink}>
+            {d.home.exploreAnalysis} <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </section>
+      )}
 
       <section className={styles.browse} aria-labelledby="browse-heading">
         <div className={styles.browseIntro}>
@@ -96,7 +107,9 @@ export default function HomeClient({ summary }: { summary: ArchiveSummary }) {
 
       <div className={styles.notes}>
         <section className={styles.note} aria-labelledby="source-heading">
-          <span className={styles.noteMark} aria-hidden="true"><ArrowUpRight size={16} /></span>
+          <span className={styles.noteMark} aria-hidden="true">
+            <ArrowUpRight size={16} />
+          </span>
           <div>
             <h2 id="source-heading" className={styles.sectionTitle}>
               {d.home.sourceHeading}
@@ -104,10 +117,21 @@ export default function HomeClient({ summary }: { summary: ArchiveSummary }) {
             <p className={styles.sectionBody}>{d.home.sourceBody}</p>
           </div>
         </section>
+
+        <section className={styles.note} aria-labelledby="limits-heading">
+          <span className={styles.noteMark} aria-hidden="true">
+            <ArrowUpRight size={16} />
+          </span>
+          <div>
+            <h2 id="limits-heading" className={styles.sectionTitle}>
+              {d.home.limitsHeading}
+            </h2>
+            <p className={styles.sectionBody}>{d.home.limitsBody}</p>
           </div>
-          <p className={`mark-hint ${styles.searchHint}`}>{d.brand.independenceShort}</p>
-        </div>
+        </section>
+      </div>
+
+      <p className={`mark-hint ${styles.searchHint}`}>{d.brand.independenceShort}</p>
+    </div>
   );
 }
-
-

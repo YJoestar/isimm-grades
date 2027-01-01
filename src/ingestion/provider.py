@@ -55,8 +55,13 @@ class LocalArchiveProvider(DocumentSource):
     to the extraction pipeline without any knowledge of Google Drive APIs.
     """
 
-    def __init__(self, root_directory: str):
+    def __init__(self, root_directory: str, only_paths: set[str] | None = None):
         self.root_directory = os.path.abspath(root_directory)
+        self.only_paths = (
+            {os.path.abspath(path) for path in only_paths}
+            if only_paths is not None
+            else None
+        )
         if not os.path.isdir(self.root_directory):
             raise FileNotFoundError(
                 f"Archive root directory not found: {self.root_directory}"
@@ -93,6 +98,11 @@ class LocalArchiveProvider(DocumentSource):
                     "mime_type": "application/pdf",
                     "readable": True,
                 })
+        if self.only_paths is not None:
+            discovered = [
+                entry for entry in discovered
+                if os.path.abspath(entry["source_path"]) in self.only_paths
+            ]
         return discovered
 
     def get_metadata(self, source_path: str) -> dict[str, Any]:

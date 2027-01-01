@@ -1,42 +1,43 @@
 # Name-Based Student Account Linking
 
-**Owner decision:** Student creates an account, searches their name from names extracted from the grade PDFs, selects the matching candidate, and links that candidate to their account. No institutional student verification is required.
+**Owner decision:** Visitor enters a name found in the grade PDFs to start an anonymous session, then may link a matching candidate. No institutional student verification is required.
 
 **Critical terminology:** This is a **self-claimed, unverified profile association**. It is not identity verification, proof of enrollment, or proof that the person owns the named academic record.
 
-## 1. Why login and student identity are separate
+## 1. Name-only session limitations
 
-Use Supabase Auth to authenticate the account (email + password). After signup, the user searches for their name and selects a candidate from the indexed grade-sheet names.
+The requested login flow accepts a name from the indexed grade sheets and starts an anonymous Supabase Auth session.
 
-- Login proves control of the Supabase account credentials.
-- Name selection records the name/profile the user says belongs to them.
-- Name selection does not prove that the user is the student appearing in the PDF.
+- A name is not a secret and does not prove the visitor is the student appearing in the PDF.
+- Anyone who knows a listed name can start a session using it.
+- The anonymous session is retained in the browser's Supabase auth cookies; the visitor cannot recover it by name on another browser or device.
+- Name selection records a self-claimed profile association; it does not verify identity.
 - No ISIMM institutional email, student card, matricule check, CIN check or admin approval is required in the requested MVP.
 
-Do not use the student's name as the authentication credential. Names are not unique and are not secrets. Returning users sign in with their account email and password; name search is the onboarding/profile-linking step, not the login identifier.
+Name-only login is intentionally not identity verification. Keep the impersonation warning visible anywhere a visitor enters or claims a name.
 
 ## 2. Onboarding flow
 
-1. User opens **Create account**.
-2. User registers with email and password through Supabase Auth.
-3. After successful account creation, show **Find your name in the grade archive**.
-4. User searches by first name, family name or full name.
-5. Search suggestions are built from all names extracted from the supported PDFs.
-6. User selects the matching candidate using only non-sensitive context labels (programme family, academic level, academic year/cohort where known, teaching/exam group only if needed to disambiguate).
-7. Show a confirmation notice: “This name association is self-selected and has not been verified by ISIMM.”
-8. User confirms. Store a claim row linked to the authenticated Supabase `auth.users.id`.
-9. Dashboard displays the source records associated with the selected candidate(s), with links to the original PDFs/pages.
-10. User can later add another candidate (e.g. a separately indexed cohort or documented name variant), remove a claim, change preferences, or delete the account through the supported account-deletion process.
+1. User opens **Sign in** or **Create account**.
+2. User searches by first name, family name or full name.
+3. User selects a matching suggestion. The server starts an anonymous Supabase session using the entered name as user metadata.
+4. If name claims are enabled, show **Find your name in the grade archive**.
+5. Search suggestions are built from all names extracted from supported PDFs.
+6. User selects the matching candidate using only non-sensitive context labels.
+7. Show a confirmation notice that the name association is self-selected and unverified.
+8. User confirms. Store a claim row linked to the anonymous Supabase `auth.users.id`.
+9. Dashboard displays records associated with the selected candidate(s), subject to the enabled feature flags.
+10. User can revoke claims. Clearing browser auth cookies loses access to that anonymous session; there is no recovery by name.
 
-Returning users sign in with email/password. Do not require them to search and choose a name on every login.
+Returning visitors in the same browser continue using their existing anonymous session when its stored name matches. A new browser or cleared cookie starts a different anonymous session.
 
 ### Implementation status
 
-The onboarding step is implemented as the `/name-select` page, reached automatically after sign-up when `NAME_CLAIM_ENABLED` is true (otherwise the app continues to `/account`). It calls the bounded `/api/names/search` (authenticated, minimum length, rate-limited, max 15 results) and `/api/names/claim` (self-claimed, server-fixed status). Claims are read back via `GET /api/names/claim` and can be revoked by the user. The admin review/import side is at `/admin/import`.
+Name suggestions use the bounded `/api/names/search` (minimum length, rate-limited, max 15 results). When `NAME_CLAIM_ENABLED` is true, `/name-select` calls `/api/names/claim` (self-claimed, server-fixed status). Claims can be read and revoked by the current anonymous session. The admin review/import side is at `/admin/import`.
 
 ## 3. Auth configuration and no-verification choice
 
-Use Supabase Auth email + password. The owner does not want institutional/student verification.
+Use Supabase anonymous Auth sessions. The owner does not want institutional/student verification and explicitly requested name-only access.
 
 For the lowest-friction free MVP, the owner may choose Supabase `Confirm Email = OFF`. Supabase documents that this implicitly confirms any submitted email address without proving ownership. Make this trade-off visible:
 
@@ -45,7 +46,7 @@ For the lowest-friction free MVP, the owner may choose Supabase `Confirm Email =
 - Disabling email confirmation does not verify the student identity and does not make name claims trustworthy.
 - A future email-confirmation or OAuth option may improve account/email recovery, but neither proves that the user is the named student.
 
-Do not create fake email addresses from student names or matricules. Do not authenticate using names alone. Require a strong password, use Supabase Auth's rate/attack protections, and test recovery on the actual free-tier email configuration before claiming it works.
+No email or password is collected. Apply strict rate limits and disclose that a name-only session is impersonable and cannot be recovered across browsers or devices.
 
 Official documentation: https://supabase.com/docs/guides/auth/general-configuration and https://supabase.com/docs/guides/auth/passwords
 

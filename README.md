@@ -57,8 +57,8 @@
 - This pack contains no real grade PDFs, actual student names, CIN values, matricules or real student marks.
 - Never commit the source ZIP, extracted PDFs, production rows, personal screenshots or database backups to Git.
 - Never extract/store CIN.
-- Never use a student name as an authentication credential.
-- Authentication proves control of a Supabase account, not that the user is the student they select.
+- Name-only access creates an anonymous Supabase session; it does not prove control of a persistent account or that the user is the named student.
+- Anyone who knows a name can start a session using it. Name claims and linked records remain self-claimed and unverified.
 - Name claims are not private identity verification. Do not claim otherwise in product copy.
 - Do not calculate grades or invent academic rules.
 - Real grade/name processing must pass authorization, Tunisian data-protection and international-transfer review first.

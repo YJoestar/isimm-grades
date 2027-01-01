@@ -1,284 +1,242 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSettings } from '@/components/SettingsProvider';
-import { Search, Loader2, AlertCircle, CheckCircle, X } from 'lucide-react';
+import {
+  buildCandidateContextLine,
+  CandidateSearchPicker,
+  candidateOptionFromSelection,
+} from '@/components/CandidateSearchPicker';
+import type { NameCandidateDto, SelectedCandidateContext } from '@/lib/auth/name-login';
 import styles from './name-select.module.css';
 
-interface NameCandidate {
-  id: string;
-  display_name: string;
-  normalized_name: string;
-  programme_family_id: string | null;
-  academic_level_id: string | null;
-  cohort_context: string | null;
-  group_context: string | null;
-  candidate_status: string;
-  source_row_count: number;
+interface NameSelectClientProps {
+  initialSelection: SelectedCandidateContext | null;
+  selectionLoadFailed: boolean;
+  minChars?: number;
 }
 
-interface ClaimedName {
-  id: string;
-  candidate_id: string;
-  claim_status: string;
-  created_at: string | null;
-  revoked_at: string | null;
-  student_name_candidates: {
-    id: string;
-    display_name: string;
-    normalized_full_name: string | null;
-    programme_family_id: string | null;
-    academic_level_id: string | null;
-    cohort_context: string | null;
-    group_context: string | null;
-    candidate_status: string;
-  } | null;
+interface Feedback {
+  tone: 'success' | 'error' | 'session';
+  text: string;
 }
 
-export function NameSelectClient() {
-  const { dictionary: d } = useSettings();
+export function NameSelectClient({
+  initialSelection,
+  selectionLoadFailed,
+  minChars,
+}: NameSelectClientProps) {
+  const { dictionary: d, locale } = useSettings();
   const router = useRouter();
 
-  const [query, setQuery] = useState('');
-  const [candidates, setCandidates] = useState<NameCandidate[]>([]);
-  const [searchLoading, setSearchLoading] = useState(false);
-  const [searchError, setSearchError] = useState<string | null>(null);
-  const [claimingId, setClaimingId] = useState<string | null>(null);
-  const [claimed, setClaimed] = useState<ClaimedName[]>([]);
-  const [claimError, setClaimError] = useState<string | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
+  // Local overrides apply only until router.refresh() delivers new server props.
+  const [savedOverride, setSavedOverride] = useState<{
+    base: SelectedCandidateContext | null;
+    value: SelectedCandidateContext | null;
+  } | null>(null);
+  const currentSelection =
+    savedOverride && savedOverride.base === initialSelection
+      ? savedOverride.value
+      : initialSelection;
 
-  const fetchClaimed = useCallback(async () => {
+  const [draft, setDraft] = useState<NameCandidateDto | null>(null);
+  const [busy, setBusy] = useState<'claim' | 'clear' | 'reload' | null>(null);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [loadErrorVisible, setLoadErrorVisible] = useState(selectionLoadFailed);
+
+  const currentContext = currentSelection
+    ? buildCandidateContextLine(candidateOptionFromSelection(currentSelection), d, locale)
+    : '';
+
+  async function sendSelection(action: 'claim' | 'clear') {
+    if (action === 'claim' && !draft) return;
+    setBusy(action);
+    setFeedback(null);
     try {
       const res = await fetch('/api/names/claim', {
-        headers: { Accept: 'application/json' },
+        method: 'POST',
         cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(
+          action === 'claim' ? { candidateId: draft?.id, action: 'claim' } : { action: 'clear' },
+        ),
       });
-      if (!res.ok) return;
-      const data = await res.json();
-      setClaimed(data.claims ?? []);
-    } catch {
-      // Silent - claimed names are optional UI.
-    }
-  }, []);
+      const body: Record<string, unknown> = await res.json().catch(() => ({}));
+      const code = typeof body?.error === 'string' ? body.error : '';
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial mount data fetch
-    fetchClaimed();
-  }, [fetchClaimed]);
-
-  const searchNames = useCallback(async (q: string, signal?: AbortSignal) => {
-    if (q.length < 1) {
-      setCandidates([]);
-      setSearchError(null);
-      return;
-    }
-    setSearchLoading(true);
-    setSearchError(null);
-    try {
-      const res = await fetch(`/api/names/search?q=${encodeURIComponent(q)}`, {
-        headers: { Accept: 'application/json' },
-        cache: 'no-store',
-        signal,
-      });
-      if (signal?.aborted) return;
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        setSearchError(err.error ?? 'searchFailed');
-        setCandidates([]);
+      if (res.status === 401 || code === 'unauthenticated') {
+        setFeedback({ tone: 'session', text: d.account.sessionUnavailable });
         return;
       }
-      const data = await res.json();
-      if (signal?.aborted) return;
-      setCandidates(data.candidates ?? []);
-    } catch (err: unknown) {
-      if ((err as { name?: string })?.name === 'AbortError') return;
-      const message = err instanceof Error ? err.message : String(err);
-      setSearchError(message);
-      setCandidates([]);
+      if (res.status === 429 || code === 'rateLimited') {
+        setFeedback({ tone: 'error', text: d.auth.rateLimited });
+        return;
+      }
+      if (res.status === 409 || code === 'candidateUnavailable') {
+        setFeedback({ tone: 'error', text: d.auth.candidateUnavailable });
+        return;
+      }
+      if (!res.ok) {
+        setFeedback({ tone: 'error', text: d.auth.selectionSaveFailed });
+        return;
+      }
+
+      if (body.selectionReloadFailed === true) {
+        setDraft(null);
+        setFeedback({
+          tone: 'success',
+          text: action === 'claim' ? d.auth.selectionUpdated : d.auth.selectionCleared,
+        });
+        router.refresh();
+        return;
+      }
+
+      const nextSelection =
+        body.selection && typeof body.selection === 'object'
+          ? (body.selection as SelectedCandidateContext)
+          : null;
+      setSavedOverride({ base: initialSelection, value: nextSelection });
+      setLoadErrorVisible(false);
+      setDraft(null);
+      setFeedback({
+        tone: 'success',
+        text: action === 'claim' ? d.auth.selectionUpdated : d.auth.selectionCleared,
+      });
+      router.refresh();
+    } catch {
+      setFeedback({ tone: 'error', text: d.auth.selectionSaveFailed });
     } finally {
-      if (!signal?.aborted) setSearchLoading(false);
+      setBusy(null);
     }
-  }, []);
+  }
 
-  const handleQueryChange = (value: string) => {
-    setQuery(value);
-    if (abortRef.current) abortRef.current.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    searchNames(value.trim(), controller.signal);
-  };
-
-  const handleClaim = async (candidateId: string, displayName: string) => {
-    if (!window.confirm(`Claim "${displayName}" as your student name?`)) return;
-    setClaimingId(candidateId);
-    setClaimError(null);
+  async function reloadSelection() {
+    setBusy('reload');
     try {
       const res = await fetch('/api/names/claim', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ candidateId, action: 'claim' }),
+        method: 'GET',
+        cache: 'no-store',
+        headers: { Accept: 'application/json' },
       });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        setClaimError(err.error ?? 'claimFailed');
-        setClaimingId(null);
-        return;
+      const body: Record<string, unknown> = await res.json().catch(() => ({}));
+      if (res.ok && 'selection' in body && body.selectionReloadFailed !== true) {
+        const nextSelection =
+          body.selection && typeof body.selection === 'object'
+            ? (body.selection as SelectedCandidateContext)
+            : null;
+        setSavedOverride({ base: initialSelection, value: nextSelection });
+        setLoadErrorVisible(false);
       }
-      await fetchClaimed();
-      setClaimingId(null);
-      // Small delay so user sees the claim succeed, then redirect.
-      setTimeout(() => {
-        router.push('/account');
-      }, 800);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
-      setClaimError(message);
-      setClaimingId(null);
-    }
-  };
-
-  const handleRevoke = async (claim: ClaimedName) => {
-    if (!claim.candidate_id) return;
-    if (!window.confirm('Revoke this name claim?')) return;
-    try {
-      const res = await fetch('/api/names/claim', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ candidateId: claim.candidate_id, action: 'revoke' }),
-      });
-      if (!res.ok) return;
-      await fetchClaimed();
+      router.refresh();
     } catch {
-      // Silent.
+      // Keep the recoverable error notice visible.
+    } finally {
+      setBusy(null);
     }
-  };
+  }
 
-  const hasClaimed = claimed.some((c) => !c.revoked_at);
-
-  const claimStatusLabel = (status: string) => {
-    switch (status) {
-      case 'self_claimed_unverified': return d.account.claimUnverified || 'Self-claimed (unverified)';
-      case 'verified': return d.account.claimVerified || 'Verified';
-      default: return status;
-    }
-  };
+  const showLoadError = loadErrorVisible && !feedback;
 
   return (
     <div className={`mark-container ${styles.page}`}>
-      <div className={styles.header}>
-        <h1 className={styles.title}>{d.account.title}</h1>
-        <p className={styles.subtitle}>
-          Select your student name from the grade archive to associate it with your account.
-        </p>
-      </div>
+      <header className={styles.header}>
+        <h1 className={styles.title}>{d.auth.changeSelectionTitle}</h1>
+        <p className={styles.subtitle}>{d.auth.changeSelectionIntro}</p>
+      </header>
 
-      {hasClaimed && (
-        <div className={`${styles.notice} ${styles['notice--success']}`}>
-          <CheckCircle size={16} className={styles.icon} aria-hidden="true" />
-          <span>
-            You have already claimed a name. You can revoke it below or continue to your account.
-          </span>
-          <button
-            type="button"
-            className="mark-button mark-button--secondary"
-            onClick={() => router.push('/account')}
-          >
-            Continue to account
-          </button>
-        </div>
-      )}
+      <section className={styles.section} aria-labelledby="current-selection-heading">
+        <h2 id="current-selection-heading" className={styles.sectionTitle}>
+          {d.auth.currentSelectionLabel}
+        </h2>
 
-      <section className={styles.section} aria-labelledby="search-heading">
-        <h2 id="search-heading" className={styles.sectionTitle}>Search your name</h2>
-
-        <div className={styles.searchBox}>
-          <Search size={16} className={styles.searchIcon} aria-hidden="true" />
-          <input
-            id="name-search"
-            type="text"
-            placeholder={d.account.searchPlaceholder || 'Type your full name…'}
-            value={query}
-            onChange={(e) => handleQueryChange(e.target.value)}
-            disabled={searchLoading}
-            autoComplete="off"
-          />
-          {searchLoading && <Loader2 className={styles.spinner} aria-hidden="true" />}
-        </div>
-
-        {searchError && (
-          <div className={`${styles.notice} ${styles['notice--error']}`}>
-            <AlertCircle size={16} className={styles.icon} aria-hidden="true" />
-            <span>{searchError}</span>
+        {showLoadError && (
+          <div className={`mark-notice mark-notice--warning ${styles.noticeBlock}`} role="alert">
+            <p>{d.auth.selectionLoadFailed}</p>
+            <div className={styles.noticeActions}>
+              <button
+                type="button"
+                className="mark-button mark-button--secondary"
+                onClick={reloadSelection}
+                disabled={busy !== null}
+              >
+                {d.auth.retry}
+              </button>
+            </div>
           </div>
         )}
 
-        {candidates.length > 0 && (
-          <div className={styles.resultsList} role="listbox" aria-label={d.account.nameResults || 'Name search results'}>
-            {candidates.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                role="option"
-                aria-selected={claimed.some((claim) => claim.candidate_id === c.id && !claim.revoked_at)}
-                className={styles.resultItem}
-                disabled={claimingId === c.id}
-                onClick={() => handleClaim(c.id, c.display_name)}
-              >
-                <div className={styles.resultName}>{c.display_name}</div>
-                <div className={styles.resultMeta}>
-                  {c.cohort_context && <span>{c.cohort_context}</span>}
-                  {c.group_context && <span>· {c.group_context}</span>}
-                  <span>· {c.source_row_count} source row{c.source_row_count !== 1 ? 's' : ''}</span>
-                </div>
-                {claimingId === c.id && (
-                  <Loader2 className={styles.spinner} size={14} aria-hidden="true" />
-                )}
-              </button>
-            ))}
+        {currentSelection ? (
+          <div className={`mark-notice mark-notice--accent ${styles.currentCard}`}>
+            <p className={styles.currentName}>{currentSelection.displayName}</p>
+            {currentContext && <p className={styles.contextLine}>{currentContext}</p>}
+            <span className="mark-badge mark-badge--warning">{d.auth.claimUnverified}</span>
+            <p className={styles.contextLine}>{d.auth.temporarySessionShort}</p>
+          </div>
+        ) : (
+          !showLoadError && <p className={styles.subtitle}>{d.auth.noneSelected}</p>
+        )}
+      </section>
+
+      <section className={styles.section} aria-label={d.auth.nameLabel}>
+        <CandidateSearchPicker
+          value={draft}
+          onChange={setDraft}
+          minChars={minChars}
+          disabled={busy !== null}
+          idPrefix="name-select"
+        />
+
+        <div className={styles.actionsRow}>
+          <button
+            type="button"
+            className="mark-button mark-button--primary"
+            disabled={
+              !draft ||
+              busy !== null ||
+              (currentSelection !== null && draft.id === currentSelection.candidateId)
+            }
+            onClick={() => sendSelection('claim')}
+          >
+            {busy === 'claim' ? d.auth.savingSelection : d.auth.saveSelectionAction}
+          </button>
+
+          <button
+            type="button"
+            className="mark-button mark-button--secondary"
+            disabled={!currentSelection || busy !== null}
+            onClick={() => sendSelection('clear')}
+          >
+            {busy === 'clear' ? d.auth.clearingSelection : d.auth.clearSelectionAction}
+          </button>
+        </div>
+
+        {feedback && (
+          <div
+            className={`mark-notice ${
+              feedback.tone === 'success' ? 'mark-notice--accent' : 'mark-notice--warning'
+            } ${styles.noticeBlock}`}
+            style={{ marginTop: 'var(--space-4)' }}
+            role={feedback.tone === 'success' ? 'status' : 'alert'}
+          >
+            <p>{feedback.text}</p>
+            {feedback.tone === 'session' && (
+              <div className={styles.noticeActions}>
+                <Link href="/sign-in" className="mark-button mark-button--secondary">
+                  {d.nav.signIn}
+                </Link>
+              </div>
+            )}
           </div>
         )}
       </section>
 
-      {claimed.length > 0 && (
-        <section className={styles.section} aria-labelledby="claimed-heading">
-          <h2 id="claimed-heading" className={styles.sectionTitle}>
-            {d.account.claimedNames || 'Your name claims'}
-          </h2>
-          <div className={styles.claimedList}>
-            {claimed.map((c) => (
-              <div key={c.id} className={styles.claimedItem}>
-                <div className={styles.claimedInfo}>
-                  <span className={styles.claimedName}>
-                    {c.student_name_candidates?.display_name ?? 'Unknown'}
-                  </span>
-                  <span className={`mark-badge ${c.claim_status === 'verified' ? 'mark-badge--success' : 'mark-badge--warning'}`}>
-                    {claimStatusLabel(c.claim_status)}
-                  </span>
-                </div>
-                {!c.revoked_at && (
-                  <button
-                    type="button"
-                    className="mark-button mark-button--quiet"
-                    onClick={() => handleRevoke(c)}
-                  >
-                    <X size={14} aria-hidden="true" />
-                    {d.account.revoke || 'Revoke'}
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {claimError && (
-        <div className={`${styles.notice} ${styles['notice--error']}`}>
-          <AlertCircle size={16} className={styles.icon} aria-hidden="true" />
-          <span>{claimError}</span>
-        </div>
-      )}
+      <div className={styles.footerLinks}>
+        <Link href="/account" className="mark-button mark-button--quiet">
+          {d.auth.backToAccount}
+        </Link>
+      </div>
     </div>
   );
 }

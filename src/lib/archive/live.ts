@@ -1,5 +1,3 @@
-import 'server-only';
-
 import { createServiceRoleClient } from '@/lib/supabase/admin';
 import type { ArchiveDocument, CoreProgrammeFamily, DocumentStatus, ProvenanceField } from '@/data/archive';
 
@@ -89,7 +87,7 @@ export async function getLiveArchiveDocuments(): Promise<ArchiveDocument[]> {
     .order('source_folder_path')
     .limit(500);
   if (error || !data) {
-    console.error('Live document archive query failed', error?.message ?? 'no data');
+    console.error('Live document archive query failed');
     return [];
   }
   return (data as unknown as LiveDocumentRow[]).map(mapDocument);

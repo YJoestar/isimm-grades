@@ -1,8 +1,10 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { composeTimeoutFetch } from './fetch';
 
 /**
  * Privileged server-only client. Never import from a Client Component or return
- * its key to the browser. Used for ingestion and narrowly scoped admin work.
+ * its key to the browser. Used for bounded server reads/writes after explicit
+ * server-side authorization and for ingestion/admin work.
  */
 export function createServiceRoleClient(): SupabaseClient | null {
   if (typeof window !== 'undefined') {
@@ -16,7 +18,7 @@ export function createServiceRoleClient(): SupabaseClient | null {
     auth: { persistSession: false, autoRefreshToken: false },
     global: {
       headers: { 'User-Agent': 'm-ark-server/0.1' },
-      fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(10000) }),
+      fetch: composeTimeoutFetch(10_000),
     },
   });
 }

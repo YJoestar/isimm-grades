@@ -2,8 +2,8 @@
 
 ## 1. Owner decisions
 
-- Students create a Supabase Auth account.
-- During onboarding, each student searches for their name among names extracted from the grade PDFs and selects a matching candidate.
+- Visitors start an anonymous Supabase Auth session by entering a name found in the grade PDFs.
+- A name-only session is not a persistent, recoverable account. Anyone who knows a name can start a session using it.
 - No ISIMM student verification, institutional email requirement, student card check or admin approval is required.
 - One administrator manages the service.
 - Supabase + Vercel are the chosen stack.
@@ -13,22 +13,22 @@ See `NAME_BASED_ACCOUNT_LINKING.md` for complete behavior and the associated imp
 
 ## 2. Authentication vs. student identity
 
-Supabase Auth authenticates an account using email + password. After account creation, the user selects a student-name candidate from the grade archive.
+The name-only flow starts an anonymous Supabase session after the server finds a matching candidate. The name itself does not prove identity or ownership of the record.
 
 This selection is not proof that the user is that student. Any user who can create an account can search and select another student's name. The product must disclose this clearly. RLS protects one account's saved profile/claim rows from other accounts, but it cannot turn an unverified name claim into private student identity.
 
-Do not authenticate with a student's name. Names are not unique or secret. Returning users sign in with their account email/password; the name search is the initial profile-linking flow.
+Name-only access is intentionally impersonable: names are not unique or secret, and another visitor can start a session using the same name. The browser's anonymous Supabase session is retained by its auth cookies, but there is no name-based account recovery or cross-device sign-in.
 
 ## 3. Name search
 
 - Search source: every `Nom` and `Prénom` occurrence extracted from the one configured Drive root's grade PDFs.
-- Search requires an authenticated Supabase session.
+- Search is public because it supplies the name-only sign-in form; keep it minimum-length, rate-limited and bounded.
 - Minimum query length: three characters; maximum query length: reasonable bounded input (for example 80 characters).
 - Return a maximum of 10–20 candidate groups per request.
 - Search is case-insensitive and accent-insensitive; preserve original source spelling for display.
 - Candidate suggestions show full name and minimal context such as programme family, level, academic year/cohort and group when needed to distinguish duplicate names.
 - Never show marks, CIN or matricule in candidate suggestions.
-- Never expose a global candidates table to direct client selection. Use a server endpoint that verifies session, rate-limits and returns only bounded results.
+- Never expose a global candidates table to direct client selection. Use a server endpoint that rate-limits and returns only bounded results.
 
 ## 4. Candidate/claim behavior
 

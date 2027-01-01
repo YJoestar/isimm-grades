@@ -12,8 +12,8 @@ Public access to a source folder does not automatically resolve the separate que
 
 The owner explicitly does not want student identity verification. The selected model is:
 
-- Supabase Auth email/password account;
-- user searches their name among names extracted from PDFs;
+- Supabase anonymous Auth session started by entering a name;
+- anyone who knows a listed name can start a session using it;
 - user selects one name candidate;
 - account gets an unverified self-claim link;
 - no institutional email check, ID card, matricule proof or admin verification.
@@ -96,7 +96,7 @@ Official Supabase references:
 
 ## 7. Account security trade-off
 
-The requested no-verification flow is for student identity, not a recommendation to treat all account credentials as trusted identity.
+Name-only access is impersonable and has no name-based session recovery. Do not describe the session as proof of identity or ownership of student records.
 
 If `Confirm Email` is disabled to make free/low-friction signup possible, Supabase will implicitly mark submitted email addresses as confirmed. Users can register an address they do not own, and account recovery may fail for mistyped/inaccessible addresses. State this honestly in the UI. Email confirmation can be enabled later, but it does not verify ISIMM enrollment.
 

@@ -1,143 +1,126 @@
-'use server';
-
 /**
- * Name claim API route.
+ * Name selection API route.
  *
- * Creates or revokes a profile_name_claim linking an authenticated account
- * to a student name candidate. Claims are always self_claimed_unverified.
- * Client cannot set status to verified.
+ * Reads or updates the ONE active self-claimed (unverified) candidate selection
+ * for the authenticated (possibly anonymous) session. Decoupled from
+ * NAME_CLAIM_ENABLED so name-only entry works independently of legacy flags.
+ * All writes go through SECURITY DEFINER RPCs keyed on auth.uid() only.
  */
 
 import { NextResponse } from 'next/server';
 import { checkRateLimit, clientKeyFromHeaders } from '@/lib/auth/rate-limit';
-import { createServiceRoleClient } from '@/lib/supabase/admin';
-import { getAuthenticatedUser } from '@/lib/supabase/server';
+import { createServerSupabaseClient, getAuthenticatedUser } from '@/lib/supabase/server';
+import { isValidUuid } from '@/lib/auth/name-login';
+import { getMySelectedCandidate } from '@/lib/auth/name-candidates';
+import { isSameOriginRequest } from '@/lib/auth/csrf';
 
-const NO_STORE = { 'Cache-Control': 'private, no-store' };
+const BASE_HEADERS = {
+  'Cache-Control': 'private, no-store',
+  'Referrer-Policy': 'no-referrer',
+  'X-Content-Type-Options': 'nosniff',
+};
+
+function json(body: unknown, status = 200, extraHeaders: Record<string, string> = {}) {
+  return NextResponse.json(body, { status, headers: { ...BASE_HEADERS, ...extraHeaders } });
+}
 
 export async function GET() {
   const user = await getAuthenticatedUser();
   if (!user) {
-    return NextResponse.json({ error: 'unauthenticated' }, { status: 401, headers: NO_STORE });
+    return json({ error: 'unauthenticated' }, 401);
   }
 
-  const serviceClient = createServiceRoleClient();
-  if (!serviceClient) {
-    return NextResponse.json({ error: 'serviceUnavailable' }, { status: 503, headers: NO_STORE });
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) {
+    const requestId = crypto.randomUUID();
+    return json({ error: 'selectionUnavailable', requestId }, 503);
   }
 
-  const { data: claims, error } = await serviceClient
-    .from('profile_name_claims')
-    .select(`
-      id, candidate_id, claim_status, created_at, revoked_at,
-      student_name_candidates (
-        id, display_name, normalized_full_name, programme_family_id,
-        academic_level_id, cohort_context, group_context, candidate_status
-      )
-    `)
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    return NextResponse.json({ error: 'queryFailed', message: error.message }, { status: 500, headers: NO_STORE });
+  const result = await getMySelectedCandidate(supabase);
+  if (!result.ok) {
+    const requestId = crypto.randomUUID();
+    console.error('Selected candidate read failed', { requestId });
+    return json({ error: 'selectionUnavailable', requestId }, 503);
   }
 
-  return NextResponse.json({ claims: claims ?? [], count: (claims ?? []).length }, { headers: NO_STORE });
+  return json({ selection: result.selection }, 200);
 }
 
 export async function POST(request: Request) {
+  if (!isSameOriginRequest(request)) {
+    return json({ error: 'forbidden' }, 403);
+  }
+
   const user = await getAuthenticatedUser();
   if (!user) {
-    return NextResponse.json({ error: 'unauthenticated' }, { status: 401, headers: NO_STORE });
+    return json({ error: 'unauthenticated' }, 401);
   }
 
-  const rateKey = `name-claim:${clientKeyFromHeaders(await new Headers(request.headers))}`;
+  const rateKey = `name-claim:${clientKeyFromHeaders(request.headers)}`;
   const limited = checkRateLimit(rateKey, 5, 60_000);
   if (!limited.allowed) {
-    return NextResponse.json(
+    return json(
       { error: 'rateLimited', retryAfterSeconds: limited.retryAfterSeconds },
-      { status: 429, headers: NO_STORE },
+      429,
+      { 'Retry-After': String(limited.retryAfterSeconds) },
     );
   }
 
-  let body: { candidateId?: string; action?: 'claim' | 'revoke' };
+  let parsed: unknown;
   try {
-    body = (await request.json()) ?? {};
+    parsed = await request.json();
   } catch {
-    return NextResponse.json({ error: 'invalidJson' }, { status: 400, headers: NO_STORE });
+    return json({ error: 'invalidJson' }, 400);
   }
 
-  const candidateId = body.candidateId;
+  const body: Record<string, unknown> =
+    parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : {};
+
   const action = body.action ?? 'claim';
-
-  if (!candidateId || typeof candidateId !== 'string') {
-    return NextResponse.json({ error: 'candidateIdRequired' }, { status: 400, headers: NO_STORE });
+  if (action !== 'claim' && action !== 'revoke' && action !== 'clear') {
+    return json({ error: 'invalidAction' }, 400);
   }
 
-  if (action !== 'claim' && action !== 'revoke') {
-    return NextResponse.json({ error: 'invalidAction' }, { status: 400, headers: NO_STORE });
+  // Never read user_id / userId from body: the RPC derives identity from auth.uid().
+  const candidateId = body.candidateId;
+  if (action === 'claim' && (typeof candidateId !== 'string' || !isValidUuid(candidateId))) {
+    return json({ error: 'candidateIdRequired' }, 400);
   }
 
-  const serviceClient = createServiceRoleClient();
-  if (!serviceClient) {
-    return NextResponse.json({ error: 'serviceUnavailable' }, { status: 503, headers: NO_STORE });
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) {
+    const requestId = crypto.randomUUID();
+    return json({ error: 'serviceUnavailable', requestId }, 503);
   }
 
-  // Verify the candidate exists.
-  const { data: candidate, error: candidateError } = await serviceClient
-    .from('student_name_candidates')
-    .select('id, candidate_status')
-    .eq('id', candidateId)
-    .single();
+  const { error } =
+    action === 'claim'
+      ? await supabase.rpc('select_name_candidate', { p_candidate_id: candidateId })
+      : await supabase.rpc('clear_name_candidate_selection');
 
-  if (candidateError || !candidate) {
-    return NextResponse.json({ error: 'candidateNotFound' }, { status: 404, headers: NO_STORE });
-  }
-  if (action === 'claim' && candidate.candidate_status !== 'available') {
-    return NextResponse.json({ error: 'candidateUnavailable' }, { status: 409, headers: NO_STORE });
-  }
+  if (error) {
+    const code =
+      typeof (error as { code?: unknown }).code === 'string'
+        ? String((error as { code?: unknown }).code)
+        : '';
+    if (code === 'P0002') return json({ error: 'candidateUnavailable' }, 409);
+    if (code === '28000') return json({ error: 'unauthenticated' }, 401);
 
-  try {
-    if (action === 'claim') {
-      const { data, error } = await serviceClient
-        .from('profile_name_claims')
-        .insert({
-          user_id: user.id,
-          candidate_id: candidateId,
-          claim_status: 'self_claimed_unverified',
-        })
-        .select()
-        .single();
-
-      if (error) {
-        // Duplicate claim (same user, same candidate) is not an error.
-        if (error.code === '23505') {
-          return NextResponse.json({ error: 'alreadyClaimed' }, { status: 409, headers: NO_STORE });
-        }
-        return NextResponse.json({ error: 'claimFailed', message: error.message }, { status: 500, headers: NO_STORE });
-      }
-
-      return NextResponse.json({ claim: data }, { headers: NO_STORE });
-    }
-
-    // Revoke
-    const { error } = await serviceClient
-      .from('profile_name_claims')
-      .update({ revoked_at: new Date().toISOString() })
-      .eq('user_id', user.id)
-      .eq('candidate_id', candidateId)
-      .eq('revoked_at', null);
-
-    if (error) {
-      return NextResponse.json({ error: 'revokeFailed', message: error.message }, { status: 500, headers: NO_STORE });
-    }
-
-    return NextResponse.json({ message: 'revoked' }, { headers: NO_STORE });
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
-    return NextResponse.json(
-      { error: 'claimFailed', message },
-      { status: 500, headers: NO_STORE },
+    const requestId = crypto.randomUUID();
+    // Log correlation ID and SQLSTATE code only — never raw SQL/Auth messages.
+    console.error('Name selection RPC failed', { requestId, code: code || 'unknown' });
+    return json(
+      { error: action === 'claim' ? 'claimFailed' : 'revokeFailed', requestId },
+      500,
     );
   }
+
+  const selectionResult = await getMySelectedCandidate(supabase);
+  if (!selectionResult.ok) {
+    return json({ selection: null, selectionReloadFailed: true }, 200);
+  }
+
+  return json({ selection: selectionResult.selection }, 200);
 }

@@ -38,11 +38,24 @@ def main() -> int:
     environment = os.getenv("INGESTION_ENVIRONMENT", "local")
     dry_run = os.getenv("DRY_RUN", "true").lower() == "true"
 
+    retry_paths_raw = os.getenv("INGESTION_RETRY_PATHS")
+    retry_paths = None
+    if retry_paths_raw:
+        try:
+            parsed_paths = json.loads(retry_paths_raw)
+        except json.JSONDecodeError:
+            print(json.dumps({"error": "INGESTION_RETRY_PATHS must be a JSON array"}), file=sys.stderr)
+            return 2
+        if not isinstance(parsed_paths, list) or not all(isinstance(path, str) for path in parsed_paths):
+            print(json.dumps({"error": "INGESTION_RETRY_PATHS must be a JSON array of paths"}), file=sys.stderr)
+            return 2
+        retry_paths = set(parsed_paths)
+
     # For names_only and full modes, dry_run is False
     if import_mode in (ImportMode.NAMES_ONLY, ImportMode.FULL):
         dry_run = False
 
-    source = LocalArchiveProvider(archive_root)
+    source = LocalArchiveProvider(archive_root, only_paths=retry_paths)
     context = PipelineContext(
         import_mode=import_mode,
         environment=environment,

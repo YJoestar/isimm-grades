@@ -35,8 +35,8 @@
 
 ## 3. Auth, account claim and RLS
 
-- [ ] Signup/sign-in works with Supabase Auth email/password.
-- [ ] Name search requires an authenticated session.
+- [ ] Name-only entry starts an anonymous Supabase session for an available candidate.
+- [ ] UI clearly explains that a name does not prove identity and can be impersonated.
 - [ ] Search is rate-limited, minimum length constrained and returns a bounded list.
 - [ ] No global candidate table can be selected directly by clients.
 - [ ] Claim rows belong to `auth.uid()` and cannot be marked verified by clients.

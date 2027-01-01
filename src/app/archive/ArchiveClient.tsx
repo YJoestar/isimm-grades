@@ -41,7 +41,13 @@ function isStatus(value: string | null): value is DocumentStatus {
   return Boolean(value && statuses.includes(value as DocumentStatus));
 }
 
-export function ArchiveClient({ documents }: { documents: ArchiveDocument[] }) {
+export function ArchiveClient({
+  documents,
+  syntheticNotice = false,
+}: {
+  documents: ArchiveDocument[];
+  syntheticNotice?: boolean;
+}) {
   const { dictionary: d } = useSettings();
   const router = useRouter();
   const pathname = usePathname();
@@ -182,6 +188,12 @@ export function ArchiveClient({ documents }: { documents: ArchiveDocument[] }) {
         <h1 className={styles.title}>{d.archive.title}</h1>
         <p className={styles.intro}>{d.archive.intro}</p>
       </div>
+
+      {syntheticNotice && (
+        <div className="mark-notice" role="note" style={{ marginBottom: 'var(--space-6)' }}>
+          <p>{d.archive.syntheticModeNotice}</p>
+        </div>
+      )}
 
       <form className={styles.searchField} onSubmit={onSearch} role="search">
         <label htmlFor="archive-q" className="mark-label">

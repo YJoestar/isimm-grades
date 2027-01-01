@@ -16,7 +16,7 @@ function enabled(value: string | undefined): boolean {
  */
 export function getFeatureFlags(env: Record<string, string | undefined> = process.env): FeatureFlags {
   return {
-    publicArchive: env.PUBLIC_ARCHIVE_ENABLED === undefined ? true : enabled(env.PUBLIC_ARCHIVE_ENABLED),
+    publicArchive: enabled(env.PUBLIC_ARCHIVE_ENABLED),
     nameClaim: enabled(env.NAME_CLAIM_ENABLED),
     pdfRowExtraction: enabled(env.PDF_ROW_EXTRACTION_ENABLED),
     browserPush: enabled(env.BROWSER_PUSH_ENABLED),

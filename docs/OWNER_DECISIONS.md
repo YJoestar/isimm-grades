@@ -70,10 +70,10 @@ The owner says coefficients and grading rules vary by academic year and the curr
 
 Implement as:
 
-1. Create a Supabase Auth account (email + password; no ISIMM verification).
+1. Enter a name from the archive to start an anonymous Supabase Auth session; this does not verify identity.
 2. After signup, search extracted PDF names.
 3. Select a candidate group and explicitly acknowledge that the association is self-claimed and unverified.
 4. Persist the claim against the Supabase Auth user ID.
-5. On later visits, sign in with the account credentials; do not ask the student to repeat the name search.
+5. In the same browser, continue with the existing anonymous session. A new browser or cleared auth cookies starts a new session; the name cannot recover the prior one.
 
 If the owner later explicitly wants a different sign-in mechanism, record it as a new decision and review Supabase Auth limitations before changing the design.

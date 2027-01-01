@@ -26,7 +26,7 @@ Acceptance: Playwright visual inspection and WCAG checks.
 - Create Supabase project only after region decision.
 - Implement versioned PostgreSQL migrations.
 - Enable RLS on all exposed tables.
-- Implement Supabase Auth email/password and `@supabase/ssr`.
+- Implement Supabase anonymous Auth sessions and `@supabase/ssr`; display the name-only impersonation and session-recovery limitations.
 - Implement one admin identity using server-managed role/UUID.
 - Build RLS tests before real records.
 

@@ -1,14 +1,20 @@
 import { connection } from 'next/server';
 import { DocumentDetailClient } from './DocumentDetailClient';
 import { getLiveArchiveDocument } from '@/lib/archive/live';
-import { getDocumentAnalytics } from '@/lib/analytics/documents';
+import { getDocumentById } from '@/data/archive';
+import { getFeatureFlags } from '@/lib/config/flags';
 
-export default async function DocumentDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function DocumentDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   await connection();
   const { id } = await params;
-  const [document, analysis] = await Promise.all([
-    getLiveArchiveDocument(id),
-    getDocumentAnalytics(id),
-  ]);
-  return <DocumentDetailClient doc={document} analysis={analysis} />;
+  const flags = getFeatureFlags();
+  const document = flags.publicArchive
+    ? await getLiveArchiveDocument(id)
+    : (getDocumentById(id) ?? null);
+
+  return <DocumentDetailClient doc={document} />;
 }

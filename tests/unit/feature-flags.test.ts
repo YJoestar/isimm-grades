@@ -4,7 +4,7 @@ import { getFeatureFlags } from '@/lib/config/flags';
 describe('server-enforced feature flags', () => {
   it('keeps personal-data features off by default', () => {
     expect(getFeatureFlags({})).toEqual({
-      publicArchive: true,
+      publicArchive: false,
       nameClaim: false,
       pdfRowExtraction: false,
       browserPush: false,
@@ -17,10 +17,10 @@ describe('server-enforced feature flags', () => {
       NAME_CLAIM_ENABLED: 'TRUE',
       PDF_ROW_EXTRACTION_ENABLED: '1',
       BROWSER_PUSH_ENABLED: 'true',
-      PUBLIC_ARCHIVE_ENABLED: 'false',
+      PUBLIC_ARCHIVE_ENABLED: 'true',
     });
     expect(flags).toEqual({
-      publicArchive: false,
+      publicArchive: true,
       nameClaim: true,
       pdfRowExtraction: false,
       browserPush: true,

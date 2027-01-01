@@ -1,4 +1,3 @@
-import 'server-only';
 import { createServiceRoleClient } from '@/lib/supabase/admin';
 
 export interface ArchiveSummary {
@@ -15,7 +14,7 @@ export async function getArchiveSummary(): Promise<ArchiveSummary> {
     db.from('grade_records').select('id', { count: 'exact', head: true }).eq('grade_value_kind', 'numeric').eq('review_status', 'approved'),
   ]);
   if (documents.error || marks.error) {
-    console.error('Archive summary query failed', documents.error?.message ?? marks.error?.message);
+    console.error('Archive summary query failed');
     return { status: 'unavailable', documents: 0, numericMarks: 0 };
   }
   return { status: 'ready', documents: documents.count ?? 0, numericMarks: marks.count ?? 0 };
