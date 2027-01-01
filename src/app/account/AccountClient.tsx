@@ -35,15 +35,26 @@ export function AccountClient({
 }) {
   const { dictionary: d } = useSettings();
 
+  const initials = selection?.displayName
+    ? selection.displayName
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((p) => p[0]?.toUpperCase() ?? '')
+        .join('')
+    : 'M';
+
   return (
     <div className={`mark-container ${styles.page}`}>
-      <aside>
+      <aside className={styles.aside}>
+        <p className={styles.eyebrow}>M-ARK / PROFILE</p>
         <h1 className={styles.asideTitle}>{d.account.title}</h1>
         <p className={styles.asideIntro}>{d.account.intro}</p>
         {signedIn ? (
           <div className="mark-stack">
-            <div>
+            <div className={styles.badgeRow}>
               <span className="mark-badge mark-badge--brand">{d.account.signedInBadge}</span>
+              {selection ? <span className="mark-badge mark-badge--warning">{d.account.claimUnverified}</span> : null}
             </div>
             <form action={signOutAction}>
               <button type="submit" className="mark-button mark-button--secondary">
@@ -77,16 +88,26 @@ export function AccountClient({
               </section>
             ) : selection ? (
               <section className={styles.section} aria-labelledby="selected-name-heading">
-                <h2 id="selected-name-heading" className={styles.sectionTitle}>
-                  {d.account.selectedNameHeading}
-                </h2>
-                <div className={`mark-notice mark-notice--accent ${styles.selectionCard}`}>
-                  <p className={styles.selectedName}>{selection.displayName}</p>
-                  <div>
-                    <span className="mark-badge mark-badge--warning">
-                      {d.account.claimUnverified}
-                    </span>
+                <div className={styles.profileHero}>
+                  <div className={styles.avatar} aria-hidden="true">{initials}</div>
+                  <div className={styles.profileHeroBody}>
+                    <p className={styles.profileKicker}>{d.account.selectedNameHeading}</p>
+                    <h2 id="selected-name-heading" className={styles.profileName}>{selection.displayName}</h2>
+                    <div className={styles.metaRow}>
+                      <span className="mark-badge mark-badge--warning">{d.account.claimUnverified}</span>
+                      <span className={styles.metaPill}>{programmeValue(selection.programmeFamilyId, d, d.account.notStated)}</span>
+                      {selection.levelLabel ? <span className={styles.metaPill}>{selection.levelLabel}</span> : null}
+                      {selection.cohortContext ? <span className={styles.metaPill}>{selection.cohortContext}</span> : null}
+                    </div>
                   </div>
+                  <div className={styles.profileHeroAction}>
+                    <Link href="/name-select" className="mark-button mark-button--secondary">
+                      {d.account.changeNameAction}
+                    </Link>
+                  </div>
+                </div>
+
+                <div className={`mark-notice mark-notice--accent ${styles.selectionCard}`}>
                   <dl className={styles.contextList}>
                     <div>
                       <dt>{d.account.programmeLabel}</dt>
@@ -107,9 +128,6 @@ export function AccountClient({
                   </dl>
                 </div>
                 <p className={styles.sectionBody}>{d.account.unverifiedNotice}</p>
-                <Link href="/name-select" className="mark-button mark-button--secondary">
-                  {d.account.changeNameAction}
-                </Link>
 
                 {gradesDashboard ? <ProfileGradesDashboard data={gradesDashboard} /> : null}
               </section>
