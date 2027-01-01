@@ -49,12 +49,15 @@ export async function signInAction(
   if (!supabase) return { message: 'notConfiguredTitle', tone: 'error' };
 
   // If a candidate was selected, validate availability before creating a session.
+  // Best-effort: if the service client is unavailable, the RPC below remains the
+  // authority and will reject unavailable/missing candidates.
   if (candidateId) {
     const serviceClient = createServiceRoleClient();
-    if (!serviceClient) return { message: 'serviceUnavailable', tone: 'error' };
-    const lookup = await findAvailableCandidateById(serviceClient, candidateId);
-    if (!lookup.ok) return { message: 'serviceUnavailable', tone: 'error' };
-    if (!lookup.candidate) return { message: 'candidateUnavailable', tone: 'error' };
+    if (serviceClient) {
+      const lookup = await findAvailableCandidateById(serviceClient, candidateId);
+      if (!lookup.ok) return { message: 'serviceUnavailable', tone: 'error' };
+      if (!lookup.candidate) return { message: 'candidateUnavailable', tone: 'error' };
+    }
   }
 
   // Ensure an anonymous session exists (reuse if already signed in).

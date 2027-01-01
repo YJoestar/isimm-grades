@@ -5,6 +5,8 @@ import { useSettings } from '@/components/SettingsProvider';
 import { signOutAction } from '@/app/auth/actions';
 import { programmeFamilies, programmeLabel } from '@/data/archive';
 import type { SelectedCandidateContext } from '@/lib/auth/name-login';
+import type { ProfileGradesDashboardData } from '@/lib/analytics/profile-grades';
+import { ProfileGradesDashboard } from './ProfileGradesDashboard';
 import styles from './account.module.css';
 
 function programmeValue(
@@ -23,11 +25,13 @@ export function AccountClient({
   selection,
   selectionLoadFailed,
   isAdmin,
+  gradesDashboard,
 }: {
   signedIn: boolean;
   selection: SelectedCandidateContext | null;
   selectionLoadFailed: boolean;
   isAdmin: boolean;
+  gradesDashboard: ProfileGradesDashboardData | null;
 }) {
   const { dictionary: d } = useSettings();
 
@@ -106,6 +110,8 @@ export function AccountClient({
                 <Link href="/name-select" className="mark-button mark-button--secondary">
                   {d.account.changeNameAction}
                 </Link>
+
+                {gradesDashboard ? <ProfileGradesDashboard data={gradesDashboard} /> : null}
               </section>
             ) : (
               <section className={styles.section} aria-labelledby="no-selection-heading">

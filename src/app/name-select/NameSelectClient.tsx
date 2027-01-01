@@ -78,6 +78,18 @@ export function NameSelectClient({
         setFeedback({ tone: 'error', text: d.auth.candidateUnavailable });
         return;
       }
+      if (res.status === 401 || code === 'unauthenticated') {
+        setFeedback({ tone: 'error', text: d.auth.anonymousAuthFailed });
+        return;
+      }
+      if (res.status === 403 || code === 'forbidden') {
+        setFeedback({ tone: 'error', text: d.auth.selectionSaveFailed });
+        return;
+      }
+      if (res.status === 503 || code === 'serviceUnavailable' || code === 'selectionUnavailable') {
+        setFeedback({ tone: 'error', text: d.auth.serviceUnavailable });
+        return;
+      }
       if (!res.ok) {
         setFeedback({ tone: 'error', text: d.auth.selectionSaveFailed });
         return;
