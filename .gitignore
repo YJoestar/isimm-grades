@@ -43,3 +43,5 @@ venv/
 .playwright-cli/
 # Generated visual-review screenshots and review output
 artifacts/
+# Supabase CLI local link metadata (project ref / pooler URL)
+supabase/.temp/

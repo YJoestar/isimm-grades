@@ -9,9 +9,9 @@ This logical model is the source of truth for the Supabase schema. Implement it 
 - Names are indexed because the owner chose name-based self-claim onboarding.
 - CIN is never extracted or stored.
 - Matricule is not an account identity key and is not exposed in the name-search flow.
-- A name claim is always unverified.
+- A name claim is always unverified; one active claim per Auth user at a time.
 - Different source contexts are not merged into a global student identity using fuzzy matching.
-- Academic calculations, averages, aggregate statistics, rankings and grade formula tables are out of scope.
+- No coefficients, weighted averages, credits, rankings, percentiles, predictions or academic aggregate tables. The account dashboard computes descriptive statistics (average, median, highest, lowest, `>= 10` / `< 10` counts) from numeric `grade_raw_text` of the selected candidate only; the threshold counts are an open owner decision / release blocker (`DECISIONS.md` D6).
 
 ## 2. Entities
 
@@ -117,15 +117,15 @@ Join table linking candidate groups to source grade rows. Only exact normalized 
 
 ### `profile_name_claims`
 
-Associates one Supabase Auth account with one candidate group:
+Associates one Supabase Auth account with **one active** candidate group at a time (revoked rows remain as history):
 
 - user ID (`auth.users.id`);
-- candidate ID;
+- candidate ID (any 8-4-4-4-12 hex PostgreSQL `uuid`; hash-derived IDs accepted, RFC 4122 variant not required);
 - status fixed to `self_claimed_unverified`;
 - created timestamp;
 - revoked timestamp, if revoked.
 
-A user may claim more than one candidate group. Multiple accounts may claim the same candidate; do not implement first-claim-wins. Client may create/revoke only claims belonging to `auth.uid()`; client cannot set status to verified.
+One active claim per Auth user: `select_name_candidate(uuid)` revokes previous active selections, and `clear_name_candidate_selection()` clears the active selection. Multiple accounts may claim the same candidate; do not implement first-claim-wins. Direct client INSERT/UPDATE/DELETE on this table is denied; all writes go through hardened `SECURITY DEFINER` RPCs keyed solely on `auth.uid()` (`set search_path = ''`, fully qualified names, minimal grants), and clients cannot set status to verified.
 
 ### `sync_runs`
 
@@ -190,9 +190,10 @@ See `NAME_BASED_ACCOUNT_LINKING.md` and `CONSISTENT_PDF_TEMPLATE.md`.
 
 ## 4. Identity semantics
 
-- Supabase Auth user ID authenticates the account, not the student named in a PDF.
+- Supabase Auth user ID authenticates the account (anonymous for student sessions), not the student named in a PDF.
 - `profile_name_claims` means “this account selected this candidate”, not “this user is verified as this student”.
-- Do not expose the candidate as verified.
+- One active selection per Auth user; selecting a new candidate revokes the previous selection.
+- Do not expose the candidate as verified; anyone who knows a listed name can select it.
 - Do not block other accounts from selecting the same candidate.
 - A record's stable identity is source version + page + row.
 
@@ -205,18 +206,16 @@ See `NAME_BASED_ACCOUNT_LINKING.md` and `CONSISTENT_PDF_TEMPLATE.md`.
 - `not_applicable`: explicit source notation whose meaning is clear.
 - `unparsed`: non-empty but uncertain.
 
-A numeric zero is not blank/absence. No raw grade field participates in calculations.
+A numeric zero is not blank/absence. Raw notation is preserved verbatim and never converted; numeric `grade_raw_text` / `grade_decimal` entries of the selected candidate are used only for descriptive dashboard statistics (average, median, highest, lowest, `>= 10` / `< 10` counts), not for coefficients, weighted averages, credits, rankings or official decisions (`DECISIONS.md` D6).
 
 ## 6. Supabase/RLS requirements
 
-- Enable RLS on every exposed table.
-- Revoke broad grants before granting table-specific operations.
+- Enable RLS on every exposed table; migration `20261231195115_name_only_session_claims_grants.sql` revoked all `anon`/`authenticated` table grants from migration 1 and restored only minimal grants. Do not reapply migration 1 grants.
 - `profiles`: only owner reads/updates own record.
-- `profile_name_claims`: only owner reads/creates/revokes own claims; `claim_status` server-controlled.
-- `student_name_candidates`: no broad direct public/authenticated `SELECT`; search through a bounded server endpoint.
-- `grade_records`: no direct unrestricted `SELECT`; enforce relationship to user's selected candidate group(s).
+- `profile_name_claims`: only owner `SELECT` (own rows); no direct INSERT/UPDATE/DELETE. `claim_status` is server-controlled; writes go through the three reviewed `SECURITY DEFINER` RPCs (`select_name_candidate(uuid)`, `clear_name_candidate_selection()`, `get_my_selected_candidate()`) with `set search_path = ''`, fully qualified names, revoked `public`/`anon` execute, execute granted only to `authenticated`, and identity derived solely from `auth.uid()`.
+- `student_name_candidates`, `student_name_candidate_records`, `grade_records` and document tables: no `anon`/`authenticated` table grants; access only through the bounded public `/api/names/search` endpoint and server-validated service-role queries.
 - Ingestion/admin: server-only secret/service-role key, never browser.
-- Admin designation stored in trusted server-managed `app_metadata` or protected table; never `user_metadata`.
+- Admin designation requires a permanent Supabase Auth user pinned in `ADMIN_USER_ID` (or trusted server-managed `app_metadata` role), never `user_metadata`; anonymous sessions denied.
 - Add RLS integration tests for two accounts, including both accounts selecting the same candidate.
 
 Supabase RLS documentation: https://supabase.com/docs/guides/database/postgres/row-level-security
@@ -226,7 +225,8 @@ Supabase RLS documentation: https://supabase.com/docs/guides/database/postgres/r
 - Unique document Drive file ID.
 - Unique `(document_id, content_sha256)` for versions.
 - Unique `(document_version_id, page_number, source_row_number)` for source rows.
-- Index normalized name search, but expose it only through the bounded authenticated endpoint.
+- Index normalized name search, but expose it only through the bounded public `/api/names/search` endpoint (allowlisted DTOs, no `normalized_full_name` or `source_row_count`).
+- Partial unique index on `profile_name_claims (user_id, candidate_id) where revoked_at is null` plus an active-user index; deliberately no unique index on `candidate_id` alone so multiple Auth users may claim the same candidate.
 - Index document metadata search/filter columns.
 - Foreign keys on all relations.
 - Check constraints for statuses and grade value kinds.
@@ -242,6 +242,6 @@ The reference ingestion pipeline is a Python implementation under `src/ingestion
 
 Stages (13): discovery → file hashing → duplicate detection → text extraction → document classification → metadata extraction → name extraction → grade-row extraction → normalization → validation → staging/deduplication → persistence → reporting.
 
-The pipeline is read-only against the source archive. It never mutates source PDFs and never computes academic aggregates. Dry run (`dry_run`) performs extraction and classification without database writes; `names_only` imports candidate metadata without grade publication; `full` is restricted to local development (`ADMIN_SYNC_ENABLED`). Re-running the same content is idempotent via content hashes and unique constraints.
+The pipeline is read-only against the source archive. It never mutates source PDFs and never computes academic aggregates (descriptive statistics are computed at display time in `src/lib/analytics/profile-grades.ts` from the selected candidate's numeric grade entries). Dry run (`dry_run`) performs extraction and classification without database writes; `names_only` imports candidate metadata without grade publication; `full` is restricted to local development (`ADMIN_SYNC_ENABLED`). Re-running the same content is idempotent via content hashes and unique constraints.
 
 See `LOCAL_INGESTION_SIMULATION.md`, `DATASET_IMPORT_AUDIT.md`, `NAME_EXTRACTION.md` and `IMPORT_VALIDATION.md` for the observed dataset, extraction results and validation behaviour.

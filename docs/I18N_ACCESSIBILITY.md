@@ -1,5 +1,7 @@
 # English/French Internationalization and Accessibility
 
+**Status note (2 January 2027):** Account-scoped i18n dictionaries are **NOT implemented** for `ProfileGradesDashboard.tsx` or `AdminImportClient.tsx` (they use inline EN/FR or English-only strings). Treat "English and French complete" as a target until those components are extracted; see `../DECISIONS.md` D11 and `RELEASE_CHECKLIST.md`.
+
 ## 1. Language policy
 
 - English and French supported from the first release.

@@ -5,6 +5,7 @@
 **Audience:** students across ISIMM preparatory, licence, engineering and master's programmes.  
 **Language:** English and French.  
 **Themes:** light and dark.
+**Implementation alignment:** see `../DECISIONS.md` (D6, D7, D11) and `RELEASE_CHECKLIST.md` for current shipped behavior and unresolved gates.
 
 ## 1. Creative brief
 
@@ -151,7 +152,7 @@ Rules:
 - Compose the page asymmetrically: editorial title and search panel on one side; a campus-architecture crop or original geometric illustration on the other.
 - Add clear programme browsing without decorative icon-card grids.
 - Include a short independent-project note and data-source explanation.
-- Do not display unverified document counts, student counts or sync claims.
+- Do not display **invented** document counts, student counts or sync claims. Exact source-derived document and numeric-mark counts computed from Supabase when `summary.status === 'ready'` are permitted on the home page (D7), subject to the data-protection gate.
 
 ### Search results / archive
 
@@ -162,21 +163,21 @@ Rules:
 
 ### Student-linked record view
 
-- Emphasize source-linked rows, not charts.
+- Emphasize source-linked rows, not decorative charts.
 - Every mark has the source document and page.
 - Label self-claimed data honestly; never use “verified transcript”.
-- Do not show calculated averages, grade trends or class analytics.
+- The shipped dashboard computes descriptive statistics from numeric raw marks of the selected candidate only (average, median, highest, lowest, >=10/<10 counts; D6). There is an **open owner conflict/release blocker** about whether threshold counts/averages are permitted at all; keep the presentation quiet and factual, with no coefficients, weighted averages, credits, rankings, percentiles, predictions or official academic decisions. Do not add grade trends or class analytics.
 
-### Results Radar
+### Results Radar (NOT IMPLEMENTED — D11)
 
-- A restrained activity feed with date, document, programme and event type.
+- Target: a restrained activity feed with date, document, programme and event type.
 - One amber dot or rule may indicate a newly indexed item.
-- Notifications do not expose student names or grade values on lock screens.
+- Notifications must not expose student names or grade values on lock screens.
 
 ### Admin
 
 - Dense, operational, calm.
-- Prioritize review queues, parser status, source versions, ambiguous candidates and audit events.
+- Target: prioritize review queues, parser status, source versions, ambiguous candidates and audit events. Only `/admin/import` with run/history/retry API routes is implemented (D11).
 - Use text labels alongside status colours.
 
 ## 8. Photography and illustration
@@ -229,8 +230,8 @@ Ban:
 - colored left-border cards and nested cards;
 - decorative 01/02/03 rows;
 - emoji navigation;
-- fake testimonials, fake statistics, fake ratings and invented student avatars;
-- fake grade charts, averages and rankings;
+- fake testimonials, invented statistics, fake ratings and invented student avatars;
+- fake grade charts, invented averages and rankings (do not confuse fabricated figures with exact source-derived counts or the descriptive dashboard statistics tracked as an open owner decision in D6);
 - generic copy such as “revolutionary”, “next-gen”, “seamless”, “elevate”, “unleash” and “build the future”.
 
 ## 13. Final design checklist
@@ -242,7 +243,7 @@ Ban:
 - [ ] Amber is restrained; blue is the primary interactive colour.
 - [ ] Typography and numerical alignment are legible in English and French.
 - [ ] No generic AI template residue remains.
-- [ ] No invented statistics, averages or charts appear.
+- [ ] No invented statistics or fabricated counts appear (exact source-derived counts per D7 and descriptive dashboard statistics pending D6 owner decision are not “invented”).
 - [ ] Every source/result state is honest and traceable.
 - [ ] Keyboard, focus, reduced-motion and contrast checks pass.
 

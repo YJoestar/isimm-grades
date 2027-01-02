@@ -2,7 +2,7 @@
 
 **Research date:** 30 December 2026  
 **Scope:** public web search, indexed social posts, institutional references, campus photographs, adjacent ISIMM student projects, and preliminary name-collision searches.  
-**Status:** research summary, not trademark clearance or an official ISIMM brand guide.
+**Status:** research summary, not trademark clearance or an official ISIMM brand guide. Product behavior alignment: `../DECISIONS.md` (D1, D5, D6, D7, D11) and `RELEASE_CHECKLIST.md`; keep legal/privacy and brand constraints intact.
 
 ## Executive recommendation
 
@@ -69,7 +69,7 @@ Search found adjacent student projects and platforms:
 - **ClassHub** — publicly described as a student resource aggregation project.
 - **ISIMM Intern** — publicly announced as an internship-management project.
 
-M-ARK should not imitate these names or claim to replace their functions. Its narrow identity is published grade-document discovery, name-indexed result lookup (subject to the product's own access/identity limitations), source traceability and update awareness.
+M-ARK should not imitate these names or claim to replace their functions. Its narrow identity is published grade-document discovery, name-indexed result lookup (public name search + name-only anonymous self-claim; not identity verification; D1/D3/D4), source traceability and update awareness (notifications/PWA not implemented; D11).
 
 ## Naming collision scan
 

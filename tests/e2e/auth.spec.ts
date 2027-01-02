@@ -43,12 +43,12 @@ test('name-only sign-in flow (happy path + session + logout)', async ({ browser 
   await expect(page.locator('input[type="tel"]')).toHaveCount(0);
   const nameInput = page.locator('input[name="name"]');
   await expect(nameInput).toHaveCount(1);
-  await expect(page.locator('body')).toContainText('This sign-in is temporary on this browser.');
+  await expect(page.locator('body')).toContainText('Your temporary session is tied to this browser');
   await expect(page.locator('a[href="/sign-up"]')).toHaveCount(0);
 
   // Switch to French and confirm notice exists (localized).
   await page.getByRole('button', { name: 'FR', exact: true }).first().click();
-  await expect(page.locator('body')).toContainText('Cette connexion est temporaire sur ce navigateur.');
+  await expect(page.locator('body')).toContainText('Votre session temporaire est liée à ce navigateur');
   await page.getByRole('button', { name: 'EN', exact: true }).first().click();
 
   // Short query should not trigger search.
@@ -77,7 +77,7 @@ test('name-only sign-in flow (happy path + session + logout)', async ({ browser 
 
   await page.waitForURL('**/account');
   await expect(page.getByRole('heading', { name: 'Synth Dupont' })).toBeVisible();
-  await expect(page.getByText('Self-claimed (unverified)')).toBeVisible();
+  await expect(page.getByText('Self-claimed (unverified)').first()).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/\bVerified\b/);
 
   // Cookie/session persisted.
@@ -126,11 +126,11 @@ test('name-only sign-in negative and admin denial cases', async ({ browser }) =>
   await nameInput.fill('Synth Dupont');
   await expect(page.locator('ul[aria-label="Matching names"]')).toBeVisible();
   await expect(submit).toBeDisabled();
-  await expect(page.locator('body')).toContainText('Choose your name from the list before continuing.');
+  await expect(page.locator('body')).toContainText('Choose one matching entry from the suggestions to continue.');
 
   // Nonexistent name.
   await nameInput.fill('Zzzqxwv Nonexistent');
-  await expect(page.getByText('No matching name was found. Check spelling or try a fuller name.')).toBeVisible();
+  await expect(page.getByText('No available entry matches that name. Check the spelling as published and try again.')).toBeVisible();
 
   // Anonymous disabled.
   await postTest({ action: 'setAnonymousEnabled', enabled: false });
@@ -185,6 +185,6 @@ test('results page still renders local synthetic records (no live DB)', async ({
   await page.goto('/results');
   await expect(page.getByRole('heading', { name: 'My Results' })).toBeVisible();
   await expect(page.getByText('45 records').first()).toBeVisible();
-  await expect(page.getByText('ABS', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('ABS (Absence)').first()).toBeVisible();
   await context.close();
 });

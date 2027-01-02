@@ -4,6 +4,8 @@
 
 **Important qualification:** A consistent logical template does not mean every PDF has identical page count, coordinates, fonts, line wrapping, metadata completeness or text-extraction quality. Keep structural validation and exception handling.
 
+**Status (2 January 2027):** Parser specification. See `../DECISIONS.md` (D5, D6, D11) and `RELEASE_CHECKLIST.md`: real-data release gates are unresolved, the admin review queue UI is not implemented, and the linked dashboard computes descriptive statistics from numeric marks as an open owner decision.
+
 ## 1. Parser decision
 
 Use one primary deterministic parser profile:
@@ -22,7 +24,7 @@ The sampled format exposes the following logical columns:
 |---|---|
 | Matricule | Do not use as student account identity. Do not expose in name search. Store only if a separately approved operational need exists; default is not to persist it. |
 | CIN | Never extract into persistent data, logs, debug output, search index or fixtures. |
-| Nom | Preserve raw text; use for full-name search and candidate association after privacy approval. |
+| Nom | Preserve raw text; use for full-name search and candidate association (real-data release gate unresolved; D5). |
 | Prénom | Preserve raw text; use for full-name search and candidate association after privacy approval. |
 | Note | Preserve exact raw notation and classify without calculation. |
 | Grp.Ens | Optional contextual metadata for candidate disambiguation when needed. |
@@ -44,7 +46,7 @@ Document-level metadata may include programme/parcours, niveau, matière, assess
 10. Preserve grade cell raw text and classify it as numeric, absence, blank, dash, not applicable or unparsed.
 11. Attach document version, page number and source row number to each extracted row.
 12. Run row, page and document validation.
-13. Route ambiguous data to the admin review queue; publish only when the row and document meet the approved validation policy.
+13. Route ambiguous data to review (admin review queue UI not implemented; D11); publish only when the row and document meet the approved validation policy.
 
 ## 4. Name extraction and indexing
 
@@ -90,7 +92,7 @@ Start with a high-confidence, admin-reviewed pilot before allowing automatic pub
 | `N/A` | not_applicable only if source semantics are clear | Otherwise unparsed. |
 | unreadable/ambiguous | unparsed | Review required. |
 
-Parsed numeric values are optional secondary metadata only. They must not be used for averages, coefficients, rankings, academic decisions, predictions or any calculations in this release.
+Parsed numeric values are optional secondary metadata in the parser. The linked dashboard currently computes descriptive statistics (average, median, highest, lowest, >=10/<10 counts) from numeric raw marks of the selected candidate only; whether to keep threshold counts/averages is an **open owner conflict/release blocker** (D6). Coefficients, weighted averages, credits, rankings, percentiles, predictions and official academic decisions are excluded.
 
 ## 7. Date and semester rules
 

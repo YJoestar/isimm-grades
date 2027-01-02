@@ -4,6 +4,8 @@ This document records decisions supplied directly by the project owner. Treat th
 
 **Last confirmed:** 30 December 2026
 
+> **Reconciliation note (2 January 2027):** This file preserves the owner's original confirmed requirements as historical record. The shipped implementation resolves two later ambiguities: §"Product interpretation of 'login by searching your name'" supersedes the email/password flow in §"Student account and name association" (see `DECISIONS.md` D1, D3, D4), and the descriptive statistics currently rendered on the linked-name dashboard conflict with §"Explicit exclusions" and remain an **open owner decision / release blocker** (see `DECISIONS.md` D6 and `RELEASE_CHECKLIST.md`). Do not treat historical email/password or absolute "no statistics" wording as the current implementation.
+
 ## Product and source
 
 - Product: an independent ISIMM grade-results discovery platform, not the ISIMM Exam paper archive.

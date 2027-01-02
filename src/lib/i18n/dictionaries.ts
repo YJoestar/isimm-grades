@@ -374,7 +374,7 @@ const en = {
       'You signed in with Supabase Anonymous Auth. The session is stored in cookies in this browser and survives page reloads and reopening this browser. It is not recoverable after signing out, clearing browser data or changing browsers/devices.',
     privacyBoundaryTitle: 'Privacy boundary',
     privacyBoundaryBody:
-      'A self-claimed name does not unlock confidential marks, transcripts or private student records. M-ARK never calculates averages, coefficients, credits, pass/fail decisions, rankings, quartiles or group statistics, and preserves ABS, blank cells, dashes and 0 exactly as published.',
+      'A self-claimed name does not unlock confidential marks, transcripts or private student records. Descriptive figures shown on this page are computed only from published numeric mark entries for the selected name and are not an official transcript or academic decision. M-ARK does not calculate coefficients, weighted averages, credits, rankings or predictions, and preserves ABS, blank cells, dashes and 0 exactly as published.',
     noSelectionTitle: 'No name selected yet',
     noSelectionBody:
       'Your anonymous session is active, but you have not selected a name entry for it yet. Choose one explicitly from the published name index.',
@@ -768,7 +768,7 @@ const fr: Dictionary = {
       'Vous êtes connecté via Supabase Anonymous Auth. La session est conservée dans les cookies de ce navigateur et survit au rechargement de la page et à la réouverture du navigateur. Elle est irrécupérable après une déconnexion, l’effacement des données du navigateur ou un changement de navigateur ou d’appareil.',
     privacyBoundaryTitle: 'Limite de confidentialité',
     privacyBoundaryBody:
-      'Un nom déclaré ne débloque ni notes confidentielles, ni relevés, ni dossiers privés. M-ARK ne calcule jamais de moyennes, coefficients, crédits, décisions de passage, classements, quartiles ou statistiques de groupe, et conserve ABS, les cellules vides, les tirets et 0 exactement comme publiés.',
+      'Un nom déclaré ne débloque ni notes confidentielles, ni relevés, ni dossiers privés. Les chiffres descriptifs affichés sur cette page sont calculés uniquement à partir des notes numériques publiées pour le nom sélectionné et ne constituent ni un relevé officiel ni une décision académique. M-ARK ne calcule ni coefficients, ni moyennes pondérées, ni crédits, ni classements, ni prédictions, et conserve ABS, les cellules vides, les tirets et 0 exactement comme publiés.',
     noSelectionTitle: 'Aucun nom sélectionné',
     noSelectionBody:
       'Votre session anonyme est active, mais aucune entrée de nom ne lui est encore associée. Choisissez-en une explicitement dans l’index des noms.',

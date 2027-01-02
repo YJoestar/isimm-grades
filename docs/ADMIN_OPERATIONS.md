@@ -1,24 +1,32 @@
 # Administration and Operations
 
+> Canonical decisions: `../DECISIONS.md` (especially D8, D5, D11). This document mixes implemented behavior and target operations; unimplemented items are marked.
+
 ## 1. Administrator model
 
 Exactly one administrator in v1. Do not build multi-tenant administration, invitations or a broad role-management system. Admin authentication is mandatory.
 
-Use one immutable Supabase Auth user UUID configured server-side or a server-managed `app_metadata` role. Never trust a client-provided role, user metadata, arbitrary request header or hidden admin URL. Protect admin routes with server-side session validation and RLS/service-only access.
+Use one immutable permanent Supabase Auth user UUID configured server-side (`ADMIN_USER_ID`) or a server-managed `app_metadata` role. Never trust a client-provided role, user metadata, arbitrary request header or hidden admin URL. Protect admin routes with server-side session validation and RLS/service-only access.
 
-## 2. Admin navigation
+Current implementation (D8): `src/lib/auth/admin.ts` denies admin access to anonymous sessions (`is_anonymous` / anonymous provider). Because the app has no email/password sign-in path, the administrator currently signs in through a Supabase-provided auth flow/dashboard session or a future dedicated admin sign-in; `/admin/import` and `/api/import/*` return 403 until that permanent admin user is authenticated. No admin sign-in UI is implemented in-app.
+
+## 2. Admin navigation (target)
+
+Implemented now: `/admin/import` (local import runner) only.
+
+Target navigation (NOT IMPLEMENTED unless noted; D11):
 
 - Overview
 - Drive source and sync
 - Document catalogue
-- Import/review queue
+- Import/review queue (import history/retry exists via `/admin/import`; no review queue UI)
 - Name candidate review
 - Issue reports
 - Notification events
 - Audit log
 - Settings
 
-## 3. Overview dashboard
+## 3. Overview dashboard (target; D11 not fully implemented)
 
 Show real operational information only:
 
@@ -34,9 +42,13 @@ Show real operational information only:
 
 No fake user counts, engagement stats or academic statistics.
 
-## 4. Drive sync controls
+## 4. Drive sync controls (target; D11 not implemented as UI)
 
-- Manual “Run sync” action.
+No Drive metadata sync UI or dry-run preview UI is implemented. Current admin surface is `/admin/import` for the local reference pipeline only.
+
+Target controls:
+
+- Manual "Run sync" action.
 - Dry-run preview of detected changes.
 - Confirmation before publishing a changed document version.
 - Retry transient errors.
@@ -58,7 +70,7 @@ Operations:
 
 Safe summary: each batch returns counts and a safe summary only — no raw marks, CIN, matricule or full row payloads. The current archive (course manuals) yields all files `review_required` and 0 grade records; that is expected and is not a failure. See DATASET_IMPORT_AUDIT.md, LOCAL_INGESTION_SIMULATION.md and IMPORT_VALIDATION.md.
 
-## 5. PDF and name-candidate review queue
+## 5. PDF and name-candidate review queue (target; D11 no review queue UI)
 
 Each item shows:
 
@@ -77,7 +89,7 @@ Admin can correct the application's extracted metadata/mapping, but cannot prese
 
 A manual admin mapping of name variants must be explicitly audited; it does not transform a self-claimed student account into a verified identity.
 
-## 6. Issue reports
+## 6. Issue reports (target; D11 not implemented)
 
 Categories:
 
@@ -107,7 +119,7 @@ Record admin actor ID, action, entity type/ID, timestamp, reason, request ID and
 - remove a source document or candidate from the index;
 - revoke affected sessions.
 
-Server-side flags:
+Server-side flags (see D5 in `../DECISIONS.md`):
 
 ```env
 NAME_CLAIM_ENABLED=false
@@ -115,6 +127,8 @@ PDF_ROW_EXTRACTION_ENABLED=false
 BROWSER_PUSH_ENABLED=false
 ADMIN_SYNC_ENABLED=false
 ```
+
+Important (D5): `/api/names/search` and `/api/names/claim` are intentionally decoupled from `NAME_CLAIM_ENABLED`, so these flags are **not** an effective runtime safety gate for live name search/claims. `PUBLIC_ARCHIVE_ENABLED` gates archive routes, `ADMIN_SYNC_ENABLED` gates admin import (bypassed only in `NEXT_PUBLIC_VERCEL_ENV=development`), and push is not implemented. Real-data release remains blocked by unresolved legal/privacy/Vercel Hobby terms gates.
 
 ## 9. Operational limits
 

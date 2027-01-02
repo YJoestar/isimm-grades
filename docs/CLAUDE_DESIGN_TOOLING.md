@@ -53,4 +53,4 @@ Consider adding only if the project needs more reference patterns or design-syst
 
 Use one primary frontend-design skill plus at most one critique tool. Do not stack Unslop, Hallmark, Taste, Impeccable, UI/UX Pro Max, Astryx, Hue, ThinkUI and multiple other skills simultaneously. Overlapping global instructions can conflict and may make the output less coherent.
 
-The authoritative design standard for this project is its own `DESIGN.md`, enforced by the project-specific skill in `.claude/skills/isimm-grades-design-review/SKILL.md`.
+The authoritative design standard for this project is its own `DESIGN.md`, enforced by the project-specific skill in `.claude/skills/isimm-grades-design-review/SKILL.md`. For shipped behavior, unresolved release gates and visual QA targets, see `../DECISIONS.md` (D6, D7, D11, D12) and `RELEASE_CHECKLIST.md`.

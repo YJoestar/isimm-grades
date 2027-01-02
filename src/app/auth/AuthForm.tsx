@@ -56,7 +56,7 @@ export function AuthForm({ minChars }: { minChars?: number }) {
           <button
             type="submit"
             className="mark-button mark-button--primary"
-            disabled={isPending || !configured}
+            disabled={isPending || !configured || !selected}
           >
             {isPending ? d.auth.pending : d.auth.signInAction}
           </button>

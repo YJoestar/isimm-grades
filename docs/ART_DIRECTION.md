@@ -1,6 +1,7 @@
 # M-ARK Art Direction
 
 **Direction:** campus utility with personality, built on the owner-approved campus record desk identity.
+**Implementation alignment (2 January 2027):** see `../DECISIONS.md` (D1, D3, D5, D6, D7, D11, D12) and `RELEASE_CHECKLIST.md`.
 
 ## Product character
 
@@ -28,12 +29,12 @@ Use English and French as equal product languages. Prefer specific labels such a
 
 ## Guardrails
 
-No official ISIMM identity, unlicensed campus imagery, fake records, activity counts, sync timestamps, academic calculations, performance judgments or marketing claims. Keep M-ARK provisional. Preserve the architecture, feature gates, Supabase boundaries and all source-value fidelity.
+No official ISIMM identity, unlicensed campus imagery, fake records, invented activity counts, fabricated sync timestamps, academic calculations beyond the descriptive dashboard statistics tracked as an open owner decision (D6), performance judgments or marketing claims. Exact source-derived document/numeric-mark counts are permitted when ready (D7). Keep M-ARK provisional. Preserve the architecture, real-data release gates (D5), Supabase boundaries and all source-value fidelity.
 
 ## Baseline audit
 
 The local home page already has the approved colors, fonts, an original architectural motif, a direct archive search and an independence note. Its rendered 1440px first screen is legible, but the hierarchy reads as a generic records landing page: navigation floats between the brand and controls, the motif is detached from the search task, and the lower page falls into evenly repeated explanatory rows. The initial screen also gives no compact preview of how a student can move between archive browsing and account-linked results.
 
-The results implementation already preserves raw marks and provides URL-backed search, sorting, pagination, detail expansion and responsive result cards. The main opportunity is a more distinctive and calmer record-first hierarchy, with the source action and actual mark receiving first-scan priority. Archive, auth, document details and account pages use separate compositions and need a consistent shell, spacing and mobile treatment. The account page correctly reflects disabled claim and notification features; the redesign must keep those honest states and not invent a working feed or linked records.
+The results implementation already preserves raw marks and provides URL-backed search, sorting, pagination, detail expansion and responsive result cards. The main opportunity is a more distinctive and calmer record-first hierarchy, with the source action and actual mark receiving first-scan priority. Archive, auth, document details and account pages use separate compositions and need a consistent shell, spacing and mobile treatment. The shipped account page now supports name-only anonymous entry, one active self-claimed candidate and linked candidate rows with descriptive dashboard statistics (D1, D3, D6, D12); the redesign must preserve source-linked records and honest unverified-self-claim labeling, and must not invent a working notification feed (D11).
 
 The baseline home was rendered locally at 1440px and 390px. A local development server was already running on port 3000. The initial capture shows no production-site inspection and no production-data access. Additional baseline captures should be treated as incomplete if browser automation cannot be recovered.

@@ -1,7 +1,8 @@
 # Vercel Hobby Plan: Terms and Student-Data Go-Live Check
 
 **Checked:** 30 December 2026  
-**Decision:** Vercel remains the owner-selected deployment target, but use of Hobby with real student names/grades is a release blocker until the terms are reviewed and Vercel clarifies the points below in writing.
+**Updated status:** 2 January 2027 (see `../DECISIONS.md` D5, D9 and `RELEASE_CHECKLIST.md`)
+**Decision:** Vercel remains the owner-selected deployment target, but use of Hobby with real student names/grades is an **unresolved release blocker** until the terms are reviewed and Vercel clarifies the points below in writing. The linked Supabase project `etqhlnkvhyafyrlmroez` (`eu-west-1`) already contains real candidate names with a serving name-search/claim flow; `NAME_CLAIM_ENABLED` / `PDF_ROW_EXTRACTION_ENABLED` are inert for that flow and must not be treated as production safety gates.
 
 ## 1. Current terms that matter
 
@@ -38,7 +39,7 @@ The owner must review the current Vercel Terms and obtain written clarification 
 Until the issue is resolved:
 
 - Use synthetic/fabricated student records only on Vercel Hobby.
-- Do not send actual grade rows, student names, CIN, matricule or raw grade PDFs through Vercel Functions or server rendering.
+- Do not send actual grade rows, student names, CIN, matricule or raw grade PDFs through Vercel Functions or server rendering. Note: the linked project already serves real candidate names through `/api/names/search` and `/api/names/claim`; this makes the terms clarification an active release blocker, not a future-only concern.
 - Do not rely on an informal assumption that a non-commercial educational project is automatically permitted.
 - Do not treat an opt-out control as effective until its scope is confirmed in writing.
 
@@ -59,7 +60,7 @@ Do not silently change hosting provider or route personal data through an unrevi
 
 - Supabase PostgreSQL remains the primary application database.
 - Vercel remains the currently selected front-end/deployment target, not an authorization to transfer/process real student data.
-- Use Paris (`cdg1`) Functions only if Vercel confirms plan availability and terms; use Paris Supabase (`eu-west-3`) only after the Tunisian international-transfer review.
+- Linked Supabase project region is currently `eu-west-1` (D9), not the earlier Paris recommendation; confirm the Vercel Function region after deployment. Use Paris (`cdg1`) Functions only if Vercel confirms plan availability and terms; any Paris Supabase (`eu-west-3`) migration only after the Tunisian international-transfer review.
 - Keep dynamic personal responses `Cache-Control: private, no-store` and out of CDN/service-worker caches.
 - Minimize runtime logs and redact all personal fields.
 - No analytics/session replay that records name searches, marks or student-specific pages.

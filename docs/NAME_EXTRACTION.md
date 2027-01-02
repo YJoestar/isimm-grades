@@ -1,7 +1,9 @@
 # Name Extraction Results
 
-Date: 2026-12-31
-Status: Verified — 366 hits, all false positives from the course-manual archive.
+Date: 2026-12-31 (status updated 2 January 2027)
+Status: Verified — 366 false-positive name-like hits in the **local course-manual archive fixture only**.
+
+**Live status (see `../DECISIONS.md` D4, D5, D9 and `RELEASE_CHECKLIST.md`):** The linked Supabase project `etqhlnkvhyafyrlmroez` already contains real candidate names and a serving `/api/names/search` + `/api/names/claim` flow. The figures below describe the local simulation archive, not the linked database. Real-data authorization, Tunisian data-protection/international-transfer review, and Vercel Hobby terms clarification remain unresolved release gates.
 
 ## 1. What was extracted
 
@@ -31,11 +33,11 @@ Names are normalized for search with a deterministic policy:
 3. case-fold;
 4. accent-insensitive search key while preserving original display spelling.
 
-This is the same normalization used by the bounded `/api/names/search` endpoint (authenticated, minimum length, rate-limited, max results).
+This is the same normalization used by the bounded public `/api/names/search` endpoint (no existing session required; min 3, max 80 characters, max 15 results, 10 req/min per IP best-effort in-memory, allowlisted DTO only; D4).
 
-## 4. Search behaviour with this archive
+## 4. Search behaviour
 
-Because there are no real student candidates, `/api/names/search` returns an empty candidate list for any query when the archive is the current source. The endpoint still enforces authentication, minimum length (default 3 chars), rate limit (default 10/min) and maximum results (default 15).
+Against the local course-manual archive alone, there are no real student candidates and `/api/names/search` returns an empty candidate list. Against the linked Supabase project, the same public endpoint returns real candidate names from the seeded `student_name_candidates` table. The endpoint enforces minimum length 3, maximum query length 80, rate limit 10 requests/min per IP (best-effort in-memory), maximum 15 results, and allowlisted DTO fields (`id`, `displayName`, `programmeFamilyId`, `programmeLabelEn`, `programmeLabelFr`, `levelLabel`, `cohortContext`, `groupContext`) with no grades, CIN, matricule or `normalized_full_name` (D4).
 
 ## 5. What real extraction should produce
 
@@ -46,10 +48,10 @@ With real grade sheets, extraction should yield:
 - candidate groups with duplicate names kept context-separated or flagged ambiguous;
 - zero CIN, no matricule-as-identity, no fuzzy merging.
 
-Until then, the correct published result is "no usable candidates", not fabricated names.
+When only the local course-manual archive is loaded, the correct published result is "no usable candidates", not fabricated names.
 
 ## 6. Data-safety notes
 
 - Never treat extractor hits as verified student names.
 - Never publish names from narrative documents.
-- Admin review can quarantine false positives and review real candidates after a compliant source is loaded.
+- Admin review can quarantine false positives (target review-queue UI not implemented; D11); live search/claim operates through hardened RPCs that allow one active self-claimed candidate per Auth user (D3).

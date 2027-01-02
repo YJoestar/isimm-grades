@@ -25,13 +25,9 @@ async function withinLimit(action: string, limit: number): Promise<boolean> {
 }
 
 /**
- * Name-only entry: easy, single-field flow.
- * - If a candidate is selected, validate it and associate via RPC (preferred).
- * - If no candidate is selected but a name is typed, still start/reuse an
- *   anonymous Supabase session so access is not blocked when the candidate
- *   index is empty/missing. The name is stored only as session metadata for
- *   display; it is NOT identity verification.
- * No password, email, or OTP.
+ * Name-only entry: the visitor must explicitly choose an available candidate
+ * from the bounded name search before an anonymous Supabase session is started.
+ * No password, email, OTP, or unlinked "name as display metadata" fallback.
  */
 export async function signInAction(
   _previous: AuthActionState,
@@ -39,7 +35,9 @@ export async function signInAction(
 ): Promise<AuthActionState> {
   const name = readLoginName(formData);
   const candidateId = readCandidateId(formData);
-  if (!name && !candidateId) return { message: 'nameRequired', tone: 'error' };
+  if (!candidateId) {
+    return { message: name ? 'selectionRequired' : 'nameRequired', tone: 'error' };
+  }
 
   if (!(await withinLimit('name-sign-in', 10))) {
     return { message: 'rateLimited', tone: 'error' };
@@ -48,16 +46,12 @@ export async function signInAction(
   const supabase = await createServerSupabaseClient();
   if (!supabase) return { message: 'notConfiguredTitle', tone: 'error' };
 
-  // If a candidate was selected, validate availability before creating a session.
-  // Best-effort: if the service client is unavailable, the RPC below remains the
-  // authority and will reject unavailable/missing candidates.
-  if (candidateId) {
-    const serviceClient = createServiceRoleClient();
-    if (serviceClient) {
-      const lookup = await findAvailableCandidateById(serviceClient, candidateId);
-      if (!lookup.ok) return { message: 'serviceUnavailable', tone: 'error' };
-      if (!lookup.candidate) return { message: 'candidateUnavailable', tone: 'error' };
-    }
+  // Validate availability before creating a session.
+  const serviceClient = createServiceRoleClient();
+  if (serviceClient) {
+    const lookup = await findAvailableCandidateById(serviceClient, candidateId);
+    if (!lookup.ok) return { message: 'serviceUnavailable', tone: 'error' };
+    if (!lookup.candidate) return { message: 'candidateUnavailable', tone: 'error' };
   }
 
   // Ensure an anonymous session exists (reuse if already signed in).
@@ -71,9 +65,7 @@ export async function signInAction(
 
   if (!hasSession) {
     try {
-      // Only store display_name metadata for the no-candidate fallback.
-      const options = !candidateId && name ? { data: { display_name: name } } : undefined;
-      const { error } = await supabase.auth.signInAnonymously(options ? { options } : undefined);
+      const { error } = await supabase.auth.signInAnonymously();
       if (error) return mapAuthError(error);
     } catch (error) {
       return mapAuthError(error);
@@ -86,30 +78,21 @@ export async function signInAction(
     } catch (error) {
       return mapAuthError(error);
     }
-  } else if (name) {
-    // Best-effort: keep display name on the session for easy re-entry UX.
-    try {
-      await supabase.auth.updateUser({ data: { display_name: name } });
-    } catch {
-      // Non-blocking.
-    }
   }
 
-  // Associate selected candidate when provided.
-  if (candidateId) {
-    const { error: claimError } = await supabase.rpc('select_name_candidate', {
-      p_candidate_id: candidateId,
-    });
-    if (claimError) {
-      const code =
-        typeof (claimError as { code?: unknown }).code === 'string'
-          ? String((claimError as { code?: unknown }).code)
-          : '';
-      if (code === 'P0002') return { message: 'candidateUnavailable', tone: 'error' };
-      // Session is established; retry can reuse it.
-      console.error('Name candidate association failed', { code: code || 'unknown' });
-      return { message: 'associationFailed', tone: 'error' };
-    }
+  // Associate the explicitly selected candidate via SECURITY DEFINER RPC.
+  const { error: claimError } = await supabase.rpc('select_name_candidate', {
+    p_candidate_id: candidateId,
+  });
+  if (claimError) {
+    const code =
+      typeof (claimError as { code?: unknown }).code === 'string'
+        ? String((claimError as { code?: unknown }).code)
+        : '';
+    if (code === 'P0002') return { message: 'candidateUnavailable', tone: 'error' };
+    // Session is established; retry can reuse it.
+    console.error('Name candidate association failed', { code: code || 'unknown' });
+    return { message: 'associationFailed', tone: 'error' };
   }
 
   revalidatePath('/', 'layout');

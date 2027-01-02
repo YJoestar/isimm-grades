@@ -9,8 +9,8 @@
 - `@supabase/ssr` and `@supabase/supabase-js` for cookie-backed Next.js integration.
 - Python worker for Google Drive discovery and PDF extraction.
 - One configured Google Drive folder only.
-- In-app notifications and opt-in browser push.
-- English/French and light/dark themes.
+- In-app notifications and opt-in browser push are **specified but not implemented** (`DECISIONS.md` D11).
+- English/French and light/dark themes; account dashboard and admin import table are not yet account-scoped i18n dictionaries.
 
 The SQLite/D1 file `database/0001_schema.sql` is a legacy starter and must not be applied to Supabase. Create versioned Postgres migrations based on `DATA_MODEL.md` and the new name-claim model.
 
@@ -24,11 +24,11 @@ Next.js App (Vercel)
   |-- Supabase Auth (anonymous name-only session)
   |-- SSR cookies / server-validated user
   |-- archive search and document pages
-  |-- rate-limited, bounded name-candidate search
-  |-- user profile and self-claim routes
-  |-- account-scoped record views
-  |-- in-app notifications / push preference UI
-  |-- protected single-admin routes
+  |-- public, rate-limited, bounded name-candidate search
+  |-- user profile and one-active-selection RPCs
+  |-- account-scoped record views and descriptive statistics
+  |-- protected single-admin import routes (permanent admin only)
+  |-- [not implemented] in-app notifications / push preference UI
       |
       v
 Supabase PostgreSQL + RLS
@@ -37,8 +37,8 @@ Supabase PostgreSQL + RLS
   |-- student_name_candidates
   |-- student_name_candidate_records
   |-- profiles / profile_name_claims
-  |-- notifications / preferences / subscriptions
-  |-- issue_reports / admin_audit_log
+  |-- notifications / preferences / subscriptions (no client UI)
+  |-- issue_reports / admin_audit_log (no client UI)
 
 Google Drive (one root folder)
       |
@@ -56,14 +56,11 @@ Protected Supabase ingestion (server-only secret)
 
 ## 3. Regions
 
-Recommended initial latency configuration, subject to legal review:
+**Linked project (2 January 2027):** `etqhlnkvhyafyrlmroez` in `eu-west-1` (Ireland), not the earlier Paris (`eu-west-3`) / Vercel `cdg1` recommendation. All three migrations are applied remotely (`20261230000001_foundation.sql`, `20261230000002_import_tracking.sql`, `20261231195115_name_only_session_claims_grants.sql`). No `vercel.json` function region is committed; verify the actual deployed region.
 
-- Supabase specific region: Paris (`eu-west-3`).
-- Vercel Functions region: Paris (`cdg1`).
+The Supabase region is difficult to change in place, and region selection is not legal authorization for international processing. Vercel static assets/CDN may be served globally; private APIs must not be publicly cached. Do not claim that `eu-west-1` means every related service operation remains exclusively in that region or in the EU.
 
-The Supabase region is difficult to change in place; choose only after deciding whether international processing is allowed. Vercel static assets/CDN may be served globally; private APIs must not be publicly cached. Do not claim that selecting Paris means every related service operation remains exclusively in France/EU.
-
-See `SUPABASE_VERCEL_SETUP.md`, `SECURITY_PRIVACY_TUNISIA.md` and `VERCEL_HOBBY_TERMS_CHECK.md`. Vercel Hobby is only a synthetic-data target until written terms clarification resolves its current Model Training and third-party-benefit clauses for this application.
+See `SUPABASE_VERCEL_SETUP.md`, `SECURITY_PRIVACY_TUNISIA.md` and `VERCEL_HOBBY_TERMS_CHECK.md`. Vercel Hobby terms clarification, Tunisian data-protection/international-transfer review and real-data authorization remain unresolved release gates while real candidate names are already served.
 
 ## 4. Request-time boundaries
 
@@ -71,19 +68,19 @@ See `SUPABASE_VERCEL_SETUP.md`, `SECURITY_PRIVACY_TUNISIA.md` and `VERCEL_HOBBY_
 
 - Uses only Supabase publishable key.
 - Never receives secret/service-role key, Drive API key, VAPID private key or ingestion secret.
-- Uses authenticated cookie-backed session.
+- Searches names publicly (no session needed), then receives an authenticated cookie-backed anonymous session only after explicit candidate selection.
 - Cannot directly list all name candidates or all grade records.
-- Does not cache profile-linked grade records in the service worker or CDN.
+- No service worker is implemented; profile-linked grade records are never cached in a service worker or CDN.
 
 ### Next.js server
 
-- Validates Supabase user through server Auth methods.
-- Enforces account ownership and rate limits.
-- Serves bounded name candidate results.
-- Creates/revokes profile claims after session validation.
-- Queries only source rows associated with the caller's selected candidate groups.
-- Handles admin operations after verifying the single configured admin identity.
-- Sends private endpoints with `Cache-Control: private, no-store`.
+- Validates Supabase user through server Auth methods for authenticated routes.
+- Enforces account ownership and rate limits (`src/lib/auth/rate-limit.ts`, in-memory per-process).
+- Serves public, bounded name candidate results from `/api/names/search` via a server-only service-role client.
+- Calls the `SECURITY DEFINER` RPCs (`select_name_candidate`, `clear_name_candidate_selection`, `get_my_selected_candidate`) after session validation; no direct client writes to `profile_name_claims`.
+- Queries only source rows associated with the caller's one active selected candidate.
+- Handles admin operations after verifying the permanent admin identity (`ADMIN_USER_ID` / server-managed `app_metadata`); anonymous sessions are denied.
+- Sends private endpoints with `Cache-Control: private, no-store` and `X-Robots-Tag: noindex, nofollow` from `src/proxy.ts` (Next.js 16).
 
 ### Python ingestion worker
 
@@ -103,13 +100,13 @@ Do not parse PDFs inside Vercel request handlers.
 
 ## 5. Supabase database security
 
-- RLS enabled on every exposed table.
-- No broad client `SELECT` on `grade_records` or candidate source rows.
-- Student profile and claim rows are scoped to `auth.uid()`.
-- `self_claimed_unverified` cannot be changed by a client.
-- Candidate search is a bounded server route; the secret key is server-only.
-- Admin role is stored in server-managed `app_metadata` or a protected admin table, never in `user_metadata`.
-- Do not write a public `SECURITY DEFINER` function unless its necessity and hardening are reviewed.
+- RLS enabled on every exposed table; migration `20261231195115_name_only_session_claims_grants.sql` revoked all `anon`/`authenticated` table grants from migration 1 and restored only minimal grants (reference labels and owner-scoped profile/claim/notification/preference/push/issue-report tables). Do not reapply migration 1 grants.
+- No client `SELECT` grants on `grade_records`, `student_name_candidates`, `student_name_candidate_records` or document tables.
+- Profile rows are scoped to `auth.uid()`; users may `SELECT` only their own claim rows, with direct writes denied.
+- `self_claimed_unverified` cannot be changed by a client; one active claim per Auth user, selecting a new candidate revokes the previous.
+- Candidate search is a bounded public server route; the secret key is server-only.
+- Admin identity is a permanent Supabase Auth user pinned in `ADMIN_USER_ID` (or server-managed `app_metadata` role), never `user_metadata`; anonymous sessions are denied and there is no admin sign-in UI.
+- Avoid convenience `SECURITY DEFINER` functions. The three reviewed exceptions — `select_name_candidate(uuid)`, `clear_name_candidate_selection()`, `get_my_selected_candidate()` — use `set search_path = ''`, fully qualified names, revoked `public`/`anon` execute and execute only for `authenticated`, deriving identity solely from `auth.uid()` with no `user_id` argument.
 - Automated RLS tests must include two distinct users, a shared candidate claim and a non-owner attempt to access another account's profile/claims.
 
 Remember: a self-claimed name is not an identity proof. Because anyone can claim any candidate, account-scoped query permissions do not make the underlying student identity confidential.
@@ -126,7 +123,7 @@ The detailed relational model is in `DATA_MODEL.md`. Key requirements:
 - no matricule as account identity;
 - profile/claim associations explicitly marked unverified;
 - no student identity master record created by fuzzy matching;
-- no academic calculation or aggregate tables.
+- no academic calculation or aggregate tables (the dashboard computes descriptive statistics in `src/lib/analytics/profile-grades.ts` from numeric `grade_raw_text` of the selected candidate only; `>= 10` / `< 10` counts are an open owner decision / release blocker, `DECISIONS.md` D6).
 
 ## 7. Data flow and feature flags
 
@@ -138,15 +135,14 @@ BROWSER_PUSH_ENABLED=false
 ADMIN_SYNC_ENABLED=false
 ```
 
-Keep name claims, real row ingestion and persisted push subscriptions off until the privacy/hosting/authorization gate passes. Build and test them with synthetic data first.
+`NAME_CLAIM_ENABLED`, `PDF_ROW_EXTRACTION_ENABLED` and `BROWSER_PUSH_ENABLED` are **inert** for live name search/claims (`/api/names/search` and `/api/names/claim` are decoupled from `NAME_CLAIM_ENABLED` so name-only entry works; push is not implemented). `PUBLIC_ARCHIVE_ENABLED` gates archive routes and `ADMIN_SYNC_ENABLED` gates admin import (bypassed in `NEXT_PUBLIC_VERCEL_ENV=development`). Do not treat these flags as protecting production from real student data: the linked project already contains real candidate names, and data-protection/international-transfer and Vercel Hobby terms remain unresolved release gates.
 
 ## 8. Search
 
 - Public archive search is over document metadata only.
-- Student-name search requires a signed-in Supabase Auth session.
-- Use normalized name search fields; preserve raw names.
-- Minimum query length, maximum result count, rate limit and no bulk export.
-- Name search returns name + minimal academic context only; never grade rows, CIN or matricule.
+- Student-name search (`/api/names/search`) is public (no existing Supabase session): min 3, max 80 chars, max 15 results, 10 req/min per IP in-memory rate limit, server-only service-role query, no bulk export.
+- Use normalized name search fields; preserve raw names for display.
+- Name search returns allowlisted DTOs (`id`, `displayName`, `programmeFamilyId`, `programmeLabelEn`, `programmeLabelFr`, `levelLabel`, `cohortContext`, `groupContext`) only; never `normalized_full_name`, `source_row_count`, grade rows, CIN or matricule.
 - Selected-candidate grade view is account-scoped but unverified by student identity.
 - No name search or personal records in URLs, browser titles, analytics or logs.
 
@@ -172,4 +168,4 @@ See `SUPABASE_VERCEL_SETUP.md` and `FREE_HOSTING_DEPLOYMENT.md`. Supabase Free c
 - `production-synthetic`: connected Supabase/Vercel wiring with generated test rows.
 - `production-records`: only after the authorization, regional transfer and privacy gate.
 
-Never copy production grade rows or real PDF pages into local/preview or Git.
+The linked project already serves real candidate names while those gates remain unresolved (`DECISIONS.md` D5). Never copy production grade rows or real PDF pages into local/preview or Git.

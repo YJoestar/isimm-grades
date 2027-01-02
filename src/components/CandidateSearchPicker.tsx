@@ -140,6 +140,26 @@ export function CandidateSearchPicker({
     }
   }, [valueId, valueDisplayName]);
 
+  // React resets a form after a server action completes. Keep picker state in
+  // sync so a failed submit does not leave the input blank while state still
+  // holds the old query (which would suppress future search requests).
+  useEffect(() => {
+    const form = inputRef.current?.form;
+    if (!form) return;
+    const handleReset = () => {
+      activeControllerRef.current?.abort();
+      activeControllerRef.current = null;
+      sequenceRef.current += 1;
+      setInputValue('');
+      setSuggestions([]);
+      setStatus('idle');
+      setRetryNonce(0);
+      onChange(null);
+    };
+    form.addEventListener('reset', handleReset);
+    return () => form.removeEventListener('reset', handleReset);
+  }, [onChange]);
+
   useEffect(() => {
     const trimmed = inputValue.trim();
     const sequence = ++sequenceRef.current;

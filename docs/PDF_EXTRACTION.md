@@ -4,6 +4,8 @@ The owner confirms that grade-sheet PDFs share a consistent logical table format
 
 Read `CONSISTENT_PDF_TEMPLATE.md` for the authoritative column, name extraction, validation, and test rules.
 
+**Status note (2 January 2027):** This is the parser/import specification. See `../DECISIONS.md` (D5, D9, D11) and `RELEASE_CHECKLIST.md`: the linked Supabase project already contains real candidate names, legal/privacy/Vercel Hobby real-data gates remain unresolved, and the admin review queue UI / document event feed are not implemented.
+
 ## 1. Parser stack
 
 - PyMuPDF (`fitz`) for document metadata, pages, text blocks, word coordinates and rendering.
@@ -27,12 +29,12 @@ The source fields observed in the sample include `Matricule`, `CIN`, `Nom`, `Pr√
 5. Build row cell groups by geometry.
 6. Extract raw name fields and raw grade cell.
 7. Skip CIN; discard matricule unless separately approved.
-8. Classify grade notation without calculations.
+8. Classify grade notation in the parser without calculations (dashboard descriptive statistics are separate; see D6).
 9. Attach page, row, document version and parser profile.
 10. Validate headers, alignment, row continuity and data types.
 11. Normalize name for search separately from raw display text.
 12. Build candidate groups using exact normalized names plus compatible academic context.
-13. Hold ambiguous names/rows for the one admin's review queue.
+13. Hold ambiguous names/rows for review (target admin review queue UI not yet implemented; D11).
 14. Publish only approved rows after the data-processing gate.
 
 ## 4. Required validation
@@ -59,7 +61,7 @@ When a PDF changes:
 - compare row fingerprints and raw values;
 - route changed/missing/ambiguous rows to review;
 - only publish after validation;
-- create a document update event after the new version is approved.
+- create a document update event after the new version is approved (event/notification feed not implemented; D11).
 
 ## 6. Test data
 

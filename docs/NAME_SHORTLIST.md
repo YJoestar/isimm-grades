@@ -1,6 +1,6 @@
 # Product Name — Shortlist and Recommendation
 
-**Status:** provisional recommendation; owner approval and formal clearance required.  
+**Status:** provisional recommendation; owner approval and formal clearance required. Product decisions and unresolved release gates: `../DECISIONS.md` and `RELEASE_CHECKLIST.md`.
 **Recommended name:** **M-ARK**  
 **Descriptor:** ISIMM Results
 

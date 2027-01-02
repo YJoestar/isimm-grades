@@ -1,8 +1,10 @@
 export const DEFAULT_NAME_SEARCH_MIN_CHARS = 3;
 export const NAME_SEARCH_MAX_QUERY_LENGTH = 80;
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+// PostgreSQL's uuid type accepts any 128-bit value formatted as 8-4-4-4-12 hex.
+// Imported candidate IDs can be MD5/hash-derived (no RFC 4122 version/variant
+// nibble), so do not restrict to v1-v5/[89ab] or real candidates are rejected.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Matches Python str.isspace() characters (after NFKC, NBSP/narrow NBSP already
 // normalize to ASCII space). Splitting on runs and joining non-empty pieces

@@ -1,7 +1,9 @@
 # Local Ingestion Simulation
 
-Date: 2026-12-31
+Date: 2026-12-31 (status updated 2 January 2027)
 Status: Working simulation — verified via dry run against the local ZIP-extracted archive.
+
+This describes the **local fixture pipeline** only. See `../DECISIONS.md` (D5, D8, D9) and `RELEASE_CHECKLIST.md`: the linked Supabase project already holds real candidate names, `/api/names/search` is public (D4), and `NAME_CLAIM_ENABLED` / `PDF_ROW_EXTRACTION_ENABLED` are inert for live search/claim.
 
 ## 1. Purpose
 
@@ -55,10 +57,10 @@ This confirms fail-safe behaviour: the pipeline does not fabricate student data 
 
 ## 6. Safety gates
 
-All personal-data features default OFF (`NAME_CLAIM_ENABLED=false`, `PDF_ROW_EXTRACTION_ENABLED=false`, `ADMIN_SYNC_ENABLED=false`). The simulation runs safely with defaults and does not require enabling any flag for dry-run/classification.
+`ADMIN_SYNC_ENABLED` gates admin import (`/api/import/*`, requiring a permanent admin user; D8), bypassed only in `NEXT_PUBLIC_VERCEL_ENV=development`; dry-run/classification does not require enabling it. `NAME_CLAIM_ENABLED` and `PDF_ROW_EXTRACTION_ENABLED` default OFF in `.env.example` but are **inert** for live `/api/names/search` and `/api/names/claim` (D5) and must not be described as protecting production from real student data.
 
 ## 7. Limitations of the simulation
 
 - It uses a local folder, not the configured Drive root.
-- The current archive has no real grade sheets, so it cannot demonstrate end-to-end grade publication or real name search.
+- The current archive has no real grade sheets, so this local simulation cannot demonstrate end-to-end grade publication or real grade-sheet name extraction. Real name search is served from the linked Supabase project, not from this fixture (D5/D9).
 - Real ingestion requires the production grade-sheet source and the privacy/source-permission/hosting gates passing.

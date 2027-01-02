@@ -1,6 +1,6 @@
 # ISIMM Photo Reference Board
 
-**Purpose:** visual research references for M-ARK art direction.  
+**Purpose:** visual research references for M-ARK art direction. Brand constraints and implementation decisions: `../DECISIONS.md` and `RELEASE_CHECKLIST.md`.
 **Important:** these are external research references, not production-ready assets. They remain with their respective publishers/photographers. Do not download, hotlink, crop, re-host or use them commercially without checking rights and obtaining any required permission.
 
 ## 1. Campus architecture — courtyard and blue columns

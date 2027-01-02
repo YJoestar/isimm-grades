@@ -48,13 +48,17 @@ describe('name-only login input', () => {
     }
   });
 
-  it('validates candidate ids as UUID v1-v5 only', () => {
+  it('validates candidate ids as 8-4-4-4-12 hex PostgreSQL UUIDs', () => {
     const data = new FormData();
     data.set('candidateId', ' 550e8400-e29b-41d4-a716-446655440000 ');
     expect(readCandidateId(data)).toBe('550e8400-e29b-41d4-a716-446655440000');
     expect(isValidUuid('550e8400-e29b-41d4-a716-446655440000')).toBe(true);
+    // Imported candidate IDs may be MD5/hash-derived without RFC 4122
+    // version/variant nibbles; PostgreSQL accepts them as uuid.
+    expect(isValidUuid('51863813-bc9a-34d8-5257-77356103b0bc')).toBe(true);
     expect(isValidUuid('not-a-uuid')).toBe(false);
-    expect(isValidUuid('550e8400-e29b-61d4-a716-446655440000')).toBe(false); // v6
+    expect(isValidUuid('550e8400-e29b-41d4-a716-44665544000g')).toBe(false);
+    expect(isValidUuid('550e8400e29b41d4a716446655440000')).toBe(false);
     expect(isValidUuid('')).toBe(false);
     data.set('candidateId', 'not-a-uuid');
     expect(readCandidateId(data)).toBeNull();

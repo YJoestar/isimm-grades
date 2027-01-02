@@ -2,6 +2,8 @@
 
 **Research checked:** 30 December 2026. Prefer official/primary documentation. Provider plans, limits, APIs, regions and Tunisian law can change; re-check immediately before deployment.
 
+**Implementation alignment (2 January 2027):** See `../DECISIONS.md` (D1, D5, D6, D9, D11) and `RELEASE_CHECKLIST.md`. Some links below (e.g. password-based Auth, email confirmation) are historical research context, not the shipped student flow: live entry is name-only anonymous Supabase Auth after explicit candidate selection.
+
 ## Google Drive API
 
 1. Google Drive API — Search for files and folders: https://developers.google.com/workspace/drive/api/guides/search-files  
@@ -82,13 +84,13 @@
 
 ## Research interpretation
 
-- Supabase Paris (`eu-west-3`) and Vercel Paris (`cdg1`) are initial latency-oriented targets for the Tunisia user base, not a legal-compliance decision.
+- Linked Supabase project `etqhlnkvhyafyrlmroez` is in `eu-west-1` (D9); earlier Paris (`eu-west-3`) / Vercel Paris (`cdg1`) were latency-oriented recommendations, not a legal-compliance decision.
 - Supabase Free and Vercel Hobby can support synthetic-data prototyping, but both have limits. Supabase Free can pause after inactivity and has no automatic backups. Vercel Hobby is contractually limited to personal/non-commercial use; the current Terms also contain Model Training and third-party-benefit clauses. Do not pass real student names/marks through Vercel Hobby until written clarification is obtained.
-- Turning off Supabase email confirmation simplifies signup but implicitly confirms any email address without ownership proof. This is separate from ISIMM student identity verification.
+- Turning off Supabase email confirmation is historical research context; the shipped student flow is name-only anonymous Supabase Auth with no email/password signup, email confirmation or password recovery (D1). A name is not identity verification.
 - Supabase currently documents `@supabase/ssr` with cookie-backed browser/server clients for Next.js. Re-check the currently installed version and migration notes; the package has had breaking changes.
 - Supabase RLS can isolate account rows, but it cannot prove that the person selecting a student name is that student.
 - The owner confirms one consistent logical grade-sheet table format. Use one parser profile with structural checks and review of deviations.
-- No source establishes current ISIMM grade coefficients/formulas for the user's academic year. This product intentionally has no grade calculations.
+- No source establishes current ISIMM grade coefficients/formulas for the user's academic year. The parser and ingest pipeline compute no coefficients, weighted averages, credits, rankings or official academic decisions; the linked dashboard does compute descriptive statistics from numeric raw marks of the selected candidate, with the >=10/<10 threshold conflict still an open owner decision (D6).
 - The uploaded ZIP audit describes the export provided in this conversation, not the live Drive folder's current state.
 
 

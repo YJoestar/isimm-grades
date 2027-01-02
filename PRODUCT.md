@@ -27,23 +27,23 @@ A source-traceable, single-source index over the authoritative Drive-published g
 
 - Grades are published as PDFs in a nested Google Drive folder; students currently search manually.
 - Students check on phones and laptops (often mobile-first), in English or French, after publications/updates.
-- Returning use: sign in to an account, view records linked to a selected name candidate, and notice new/changed indexed documents (in-app feed; opt-in browser push where supported/approved).
-- Admin context: one owner monitors Drive sync, parser confidence/quarantine, ambiguous candidates, and audit/review tasks.
-- Real-data handling is gated by source-permission, Tunisian data-protection/international-transfer review, and Vercel Hobby terms clarification (see `docs/SECURITY_PRIVACY_TUNISIA.md`, `docs/VERCEL_HOBBY_TERMS_CHECK.md`).
+- Returning use: the browser-bound anonymous session persists in Supabase Auth cookies and cannot be recovered by name on another browser or after sign-out; there is no credential-based sign-in. Name-only entry starts with a public bounded name search followed by explicit candidate selection.
+- Admin context: one owner (a permanent Supabase Auth user pinned in `ADMIN_USER_ID`; anonymous sessions denied) monitors Drive sync, parser confidence/quarantine, ambiguous candidates, and audit/review tasks. No admin sign-in UI exists yet.
+- Real-data handling: the linked Supabase project already contains real candidate names, and `NAME_CLAIM_ENABLED` / `PDF_ROW_EXTRACTION_ENABLED` are inert for live name routes. Source-permission, Tunisian data-protection/international-transfer review, and Vercel Hobby terms clarification remain unresolved release gates (see `DECISIONS.md` D5, `RELEASE_CHECKLIST.md`, `docs/SECURITY_PRIVACY_TUNISIA.md`, `docs/VERCEL_HOBBY_TERMS_CHECK.md`).
 
 ## Capabilities and Constraints
 
 - **Single source only:** Google Drive folder ID `11cky-THcM5WZzZ633otzWXkag0-LZRqj`. No other folders/uploads/imports/LMS.
 - **Coverage:** Preparatory Cycle, Licence, Engineering Cycle, Master (configurable programme names; no invented detailed taxonomies).
-- **Auth/linking:** Name-only access starts an anonymous Supabase session after a bounded, rate-limited lookup over extracted `Nom`/`Prénom` values. Anyone who knows a name can start a session using it; the session is not recoverable by name across devices. Claims are stored as `self_claimed_unverified` against `auth.uid()`. No ISIMM/student identity verification. Multiple sessions may claim the same candidate; no first-claim-wins.
+- **Auth/linking:** Name-only access starts/reuses an anonymous Supabase Auth session after explicit selection of one candidate from a public, bounded, rate-limited lookup over extracted `Nom`/`Prénom` values (`/api/names/search`: min 3, max 80, max 15 results, 10 req/min per IP in-memory, allowlisted DTOs only). Anyone who knows a name can start a session using it; the session is not recoverable by name across devices. Each Auth user has one active `self_claimed_unverified` claim against `auth.uid()`; selecting a new candidate revokes the previous, and multiple Auth users may claim the same candidate (no first-claim-wins). Hardened `SECURITY DEFINER` claim RPCs derive identity solely from `auth.uid()`; direct client writes are denied. No email/password student signup or sign-in flow (`/sign-up` redirects to `/sign-in`). No ISIMM/student identity verification (`DECISIONS.md` D1, D3, D4).
 - **Data fidelity:** Preserve original raw mark/notation (`ABS`, blank, dash, etc.); never convert to zero or infer. Keep provenance (source file, version/hash, page, row, folder path, PDF-declared metadata). Do not extract/store CIN; do not use matricule as account identity key.
-- **No academic calculations/judgments:** no coefficients, weighted/average marks, credits, pass/fail/validation, rankings/percentiles/statistics, required-mark/what-if/prediction features.
-- **Notifications/PWA:** in-app activity feed + opt-in browser push (generic payloads only; no names/marks/identifiers). Installable PWA where supported; personal responses never cached.
-- **Admin:** exactly one administrator; server-verified allowlisted identity (immutable Supabase UUID / server-managed `app_metadata`), MFA where supported.
+- **No academic calculations or official decisions:** no coefficients, weighted averages, credits, required-mark/what-if/prediction features, rankings, percentiles, or official pass/fail/validation decisions. **Open conflict / release blocker (`DECISIONS.md` D6):** the linked-name dashboard currently computes descriptive statistics (average, median, highest, lowest, `>= 10` and `< 10` counts) from numeric raw marks of the selected candidate only; these conflict with the owner's "no pass/fail" exclusion and earlier absolute statistics bans and await an owner decision in `RELEASE_CHECKLIST.md`. No cross-student aggregates or invented counts; Home shows exact source-derived document/numeric-mark counts when ready (`DECISIONS.md` D7).
+- **Notifications/PWA (not implemented):** no service worker, manifest, installable PWA, Web Push or in-app notification feed is shipped (`DECISIONS.md` D11). Specified direction only: generic opt-in browser push and account-scoped category follows with no names, marks or identifiers.
+- **Admin:** exactly one administrator: a permanent Supabase Auth user pinned in `ADMIN_USER_ID` (anonymous sessions denied), server-verified allowlisted identity, MFA where supported. No admin sign-in UI exists yet; admin review queue and Drive sync UI are not implemented (`DECISIONS.md` D8, D11).
 - **Languages/themes:** English and French (first-class). Light and dark themes.
 - **Cost/hosting:** zero-recurring-cost target (free tiers). No unlimited/always-on/SLA claims. Disclose Supabase/Vercel quotas/pausing/limits. Vercel Hobby real-data use remains gated until written terms clarification.
 - **Privacy/security:** RLS on every exposed table; server-side secrets only; no PII in URLs/logs/analytics/push payloads/git; private routes `no-store`. Name/grade data treated as personal data.
-- **Explicitly undecided/gated:** real-data launch (pending legal/permission/terms gates); Vercel Hobby compatibility for real student data; trademark/clearance of the `M-ARK` name.
+- **Explicitly undecided/gated:** real-data launch (pending legal/permission/terms gates; real candidate names already present in the linked Supabase project); Vercel Hobby compatibility for real student data; owner decision on descriptive statistics / `>= 10` threshold counts (`DECISIONS.md` D6); trademark/clearance of the `M-ARK` name. See `DECISIONS.md` as canonical decision log and `RELEASE_CHECKLIST.md` for release gates.
 
 ## Brand Commitments
 
@@ -55,10 +55,10 @@ A source-traceable, single-source index over the authoritative Drive-published g
 
 ## Evidence on Hand
 
-- Repo spec/pack: `MASTER_PROMPT.md`, `DESIGN.md`, `docs/OWNER_DECISIONS.md`, `docs/PRODUCT_SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md`, `docs/NAME_BASED_ACCOUNT_LINKING.md`, `docs/CONSISTENT_PDF_TEMPLATE.md`, `docs/SECURITY_PRIVACY_TUNISIA.md`, `docs/VERCEL_HOBBY_TERMS_CHECK.md`, brand/visual docs.
+- Repo spec/pack: `DECISIONS.md`, `RELEASE_CHECKLIST.md`, `MASTER_PROMPT.md`, `DESIGN.md`, `docs/OWNER_DECISIONS.md`, `docs/PRODUCT_SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md`, `docs/NAME_BASED_ACCOUNT_LINKING.md`, `docs/CONSISTENT_PDF_TEMPLATE.md`, `docs/SECURITY_PRIVACY_TUNISIA.md`, `docs/VERCEL_HOBBY_TERMS_CHECK.md`, brand/visual docs.
 - `fixtures/` synthetic records; `scripts/` Drive discovery starter; `database/0001_schema.sql` (legacy SQLite/D1 reference only).
-- Source Drive folder ID known. No real PDFs/names/marks/CIN in repo (must never be committed).
-- Absence: no deployed app, no confirmed name trademark clearance, no real-data authorization/transfer review completion, no production secrets.
+- Source Drive folder ID known. No real PDFs/names/marks/CIN in repo (must never be committed); the linked Supabase project `etqhlnkvhyafyrlmroez` (`eu-west-1`, three migrations applied) already contains real candidate names (`DECISIONS.md` D5, D9).
+- Absence: no confirmed production release, no confirmed name trademark clearance, no real-data authorization/transfer review completion, no production secrets. Verification baseline: 61 unit/integration tests and 13 Playwright e2e tests pass, typecheck/lint/build pass, 16 live RLS/claim checks pass, and live name-only login is verified; visual/accessibility audit remains pending (`DECISIONS.md` D12).
 
 ## Product Principles
 

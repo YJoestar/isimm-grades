@@ -1,7 +1,9 @@
 # Import Validation Rules
 
-Date: 2026-12-31
+Date: 2026-12-31 (status updated 2 January 2027)
 Status: Rules defined and exercised against the course-manual archive (all quarantined).
+
+See `../DECISIONS.md` (D5, D8, D9) and `RELEASE_CHECKLIST.md`: the linked Supabase project already holds real candidate names; legal/privacy/Vercel Hobby real-data gates remain unresolved and the feature flags are not an effective runtime safety gate for live name search/claim.
 
 ## 1. Pipeline validation stages
 
@@ -32,7 +34,7 @@ A file/row is accepted only if:
 - **No CIN** extracted/persisted/logged/indexed.
 - **Matricule** is not used as an account identity key and is not exposed in name search.
 - **No fuzzy identity merging**; same name in unrelated contexts stays separate or ambiguous.
-- **No academic aggregates** are computed or stored.
+- **No academic aggregates** are computed or stored by the ingestion pipeline (dashboard descriptive statistics from selected-candidate numeric marks are separate and tracked as an open owner decision in D6).
 
 If any rule fails, the file/row is quarantined (`review_required`/`failed`) and not published. The pipeline fails safe: missing evidence prevents import rather than guessing.
 
@@ -54,7 +56,7 @@ Re-running the same content does not create duplicates because persistence is ba
 
 ## 5. Enforcement points
 
-- API routes enforce admin-only access for import operations (`/api/import/run`, `/api/import/history`, `/api/import/retry`).
-- Personal-data feature flags default OFF; `full`/grade publication additionally requires `ADMIN_SYNC_ENABLED`.
+- API routes enforce admin-only access for import operations (`/api/import/run`, `/api/import/history`, `/api/import/retry`); admin identity requires a permanent Supabase Auth user pinned in `ADMIN_USER_ID` (anonymous sessions denied; D8).
+- `ADMIN_SYNC_ENABLED` gates admin import (bypassed only in `NEXT_PUBLIC_VERCEL_ENV=development`). `NAME_CLAIM_ENABLED` / `PDF_ROW_EXTRACTION_ENABLED` are inert for live name search/claim (D5) and must not be treated as real-data release gates.
 - Service/secret key is server-only and never exposed to the browser.
 - Responses use `Cache-Control: private, no-store`.

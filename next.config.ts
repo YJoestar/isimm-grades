@@ -8,6 +8,10 @@ const PRIVATE_HEADERS = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Next.js 16 blocks dev assets from non-localhost hosts unless allowed.
+  // Tests and local tools often open the dev server on 127.0.0.1; without this,
+  // client bundles are blocked and the name search / sign-in form never hydrates.
+  allowedDevOrigins: ['127.0.0.1'],
   async headers() {
     return [
       { source: '/account/:path*', headers: PRIVATE_HEADERS },

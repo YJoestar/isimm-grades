@@ -1,5 +1,7 @@
 # Google Drive Discovery and Synchronization
 
+**Status (2 January 2027):** Target/specification. Drive discovery/sync and document events are not implemented in the shipped app; the local reference pipeline is exercised through `/admin/import` (see `../DECISIONS.md` D11 and `RELEASE_CHECKLIST.md`). Real-data deployment remains gated by legal/privacy/Vercel Hobby review (D5).
+
 ## 1. Configured source
 
 The only configured source is the public Drive folder:
@@ -44,7 +46,7 @@ Implementation requirements:
 9. Parse into a staged version, never directly overwrite the currently published version.
 10. Validate and review.
 11. Publish only validated metadata/records.
-12. Emit a document event after successful publication.
+12. Emit a document event after successful publication (document event feed not implemented; D11).
 
 ## 4. Version/change detection
 
@@ -59,7 +61,7 @@ A Drive file ID is the stable logical identity. Content hash is the version iden
 
 ## 5. Sync cadence
 
-Start with one scheduled run every 6 hours plus manual admin trigger. The actual schedule is a configurable free-tier choice, not a promise of immediate notification. Display last successful sync in the UI. GitHub Actions schedules can run late; the system must report actual completion time.
+Target: one scheduled run every 6 hours plus manual admin trigger (not implemented; D11). The actual schedule is a configurable free-tier choice, not a promise of immediate notification. Display last successful sync in the UI. GitHub Actions schedules can run late; the system must report actual completion time.
 
 Use a full reconciliation run daily or when a partial run is detected. If quotas are approached, reduce frequency and show the state honestly.
 
