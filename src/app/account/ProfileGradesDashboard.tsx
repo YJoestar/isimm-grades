@@ -137,8 +137,10 @@ export function ProfileGradesDashboard({ data }: { data: ProfileGradesDashboardD
 
           <div className={styles.timelineSection}>
             <h3 className={styles.subheading}>{t.timeline}</h3>
-            {data.records.filter((r) => r.kind === 'numeric' && r.dateValue).length < 2 ? (
-              <p className={styles.muted}>{data.records.some((r) => r.kind === 'numeric' && r.dateValue) ? t.noTrend : t.noTimeline}</p>
+            {data.records.filter((r) => r.kind === 'numeric').length === 0 ? (
+              <p className={styles.muted}>{t.noTimeline}</p>
+            ) : data.records.filter((r) => r.kind === 'numeric').length === 1 ? (
+              <p className={styles.muted}>{t.noTrend}</p>
             ) : (
               <Timeline records={data.records} t={t} />
             )}
@@ -182,7 +184,7 @@ export function ProfileGradesDashboard({ data }: { data: ProfileGradesDashboardD
 }
 
 function Timeline({ records, t }: { records: ProfileGradesDashboardData['records']; t: Copy }) {
-  const numeric = records.filter((r) => r.kind === 'numeric' && r.dateValue).sort((a, b) => (a.dateValue ?? '').localeCompare(b.dateValue ?? ''));
+  const numeric = records.filter((r) => r.kind === 'numeric').sort((a, b) => (a.dateValue ?? '').localeCompare(b.dateValue ?? ''));
   if (numeric.length < 2) return null;
 
   const width = 600;
