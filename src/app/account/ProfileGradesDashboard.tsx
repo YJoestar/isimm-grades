@@ -20,8 +20,13 @@ const copy = {
     other: 'Other notations',
     subjects: 'Subjects represented',
     timeline: 'Numeric marks over time',
-    noTimeline: 'No dated numeric marks to plot yet.',
+    noTimeline: 'No numeric marks to plot yet.',
     noTrend: 'A trend needs at least three comparable dated marks; none is available here.',
+    insightHeading: 'What stands out',
+    latest: 'Latest dated mark',
+    coverage: 'Coverage',
+    metadataGap: 'Missing PDF date',
+    noInsights: 'No observations to summarize yet.',
     mark: 'Mark',
     subject: 'Subject',
     all: 'All assessments',
@@ -52,8 +57,13 @@ const copy = {
     other: 'Autres notations',
     subjects: 'Matières représentées',
     timeline: 'Notes numériques dans le temps',
-    noTimeline: 'Aucune note numérique datée à tracer pour l’instant.',
+    noTimeline: "Aucune note numérique à tracer pour l'instant.",
     noTrend: "Une évolution nécessite au moins trois notes numériques comparables datées ; aucune n'est disponible ici.",
+    insightHeading: 'À retenir',
+    latest: 'Note datée la plus récente',
+    coverage: 'Couverture',
+    metadataGap: 'Date PDF manquante',
+    noInsights: "Aucune observation à résumer pour l'instant.",
     mark: 'Note',
     subject: 'Matière',
     all: 'Toutes les évaluations',
@@ -98,6 +108,34 @@ export function ProfileGradesDashboard({ data }: { data: ProfileGradesDashboardD
 
   const assessments = [...new Set(data.records.map((r) => r.assessment).filter((a) => a && a !== '—'))].sort((a, b) => a.localeCompare(b));
   const filtered = assessmentFilter === 'all' ? data.records : data.records.filter((r) => r.assessment === assessmentFilter);
+  const numericFiltered = filtered.filter((r) => r.kind === 'numeric');
+  const dated = numericFiltered.filter((r) => r.dateValue).sort((a, b) => (a.dateValue ?? '').localeCompare(b.dateValue ?? ''));
+  const insights: Array<{ title: string; body: string }> = [];
+  if (dated.length > 0) {
+    const latest = dated[dated.length - 1];
+    insights.push({
+      title: t.latest,
+      body: `${latest.subject} — ${latest.assessment}: ${latest.gradeLabel} (${latest.dateValue}).`,
+    });
+  }
+  const undated = numericFiltered.length - dated.length;
+  if (undated > 0) {
+    insights.push({
+      title: t.metadataGap,
+      body: `${undated} numeric record${undated === 1 ? '' : 's'} have no PDF date and are not plotted.`,
+    });
+  }
+  if (filtered.length > 0) {
+    const subjectCounts = new Map<string, number>();
+    for (const r of filtered) subjectCounts.set(r.subject, (subjectCounts.get(r.subject) ?? 0) + 1);
+    const [topSubject, topCount] = [...subjectCounts.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (topSubject) {
+      insights.push({
+        title: t.coverage,
+        body: `${topSubject} has ${topCount} indexed record${topCount === 1 ? '' : 's'} in the archive.`,
+      });
+    }
+  }
 
   if (data.status !== 'ready') {
     return (
@@ -163,10 +201,24 @@ export function ProfileGradesDashboard({ data }: { data: ProfileGradesDashboardD
             </div>
             {filtered.filter((r) => r.kind === 'numeric').length === 0 ? (
               <p className={styles.muted}>{t.noTimeline}</p>
-            ) : filtered.filter((r) => r.kind === 'numeric').length === 1 ? (
-              <p className={styles.muted}>{t.noTrend}</p>
             ) : (
               <Timeline records={filtered} t={t} />
+            )}
+          </div>
+
+          <div className={styles.insightsSection}>
+            <h3 className={styles.subheading}>{t.insightHeading}</h3>
+            {insights.length === 0 ? (
+              <p className={styles.muted}>{t.noInsights}</p>
+            ) : (
+              <ul className={styles.insightsList}>
+                {insights.map((item) => (
+                  <li key={item.title} className={styles.insight}>
+                    <strong>{item.title}</strong>
+                    <span>{item.body}</span>
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
 
@@ -209,7 +261,8 @@ export function ProfileGradesDashboard({ data }: { data: ProfileGradesDashboardD
 
 function Timeline({ records, t }: { records: ProfileGradesDashboardData['records']; t: Copy }) {
   const numeric = records.filter((r) => r.kind === 'numeric').sort((a, b) => (a.dateValue ?? '').localeCompare(b.dateValue ?? ''));
-  if (numeric.length < 2) return null;
+  if (numeric.length < 1) return null;
+  const single = numeric.length === 1;
 
   const width = 600;
   const height = 220;
@@ -219,7 +272,8 @@ function Timeline({ records, t }: { records: ProfileGradesDashboardData['records
   const min = Math.min(...numeric.map((r) => r.gradeValue as number));
   const max = Math.max(...numeric.map((r) => r.gradeValue as number));
   const span = Math.max(1, max - min);
-  const stepX = numeric.length > 1 ? (width - padX * 2) / (numeric.length - 1) : 0;
+  const stepX = single ? (width - padX * 2) / 2 : numeric.length > 1 ? (width - padX * 2) / (numeric.length - 1) : 0;
+  const xFor = (i: number) => (single ? (width - padX * 2) / 2 : padX + i * stepX);
   const yFor = (v: number) => padTop + (1 - (v - min) / span) * (height - padTop - padBottom);
 
   return (
@@ -234,16 +288,18 @@ function Timeline({ records, t }: { records: ProfileGradesDashboardData['records
         <line x1={padX} y1={height - padBottom} x2={width - padX} y2={height - padBottom} className={styles.axis} />
         <text x={padX} y={padTop - 8} className={styles.axisText}>{fmt(max)}</text>
         <text x={padX} y={height - padBottom + 16} className={styles.axisText}>{fmt(min)}</text>
-        <polyline
-          points={numeric.map((r, i) => `${padX + i * stepX},${yFor(r.gradeValue as number)}`).join(' ')}
-          className={styles.line}
-        />
+        {!single && (
+          <polyline
+            points={numeric.map((r, i) => `${xFor(i)},${yFor(r.gradeValue as number)}`).join(' ')}
+            className={styles.line}
+          />
+        )}
         {numeric.map((r, i) => (
           <circle
             key={r.id}
-            cx={padX + i * stepX}
+            cx={xFor(i)}
             cy={yFor(r.gradeValue as number)}
-            r={4}
+            r={single ? 6 : 4}
             className={styles.point}
           >
             <title>{`${r.subject} — ${r.gradeLabel} — ${r.dateValue}`}</title>
