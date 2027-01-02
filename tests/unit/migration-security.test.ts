@@ -198,11 +198,12 @@ function hasAnyGrant(state: State, role: string, table: string): boolean {
 describe('Supabase migration security (cumulative)', () => {
   const state = buildState();
 
-  it('reads the three expected migrations in order', () => {
+  it('reads the expected migrations in order', () => {
     expect(sqlFiles).toEqual([
       '20261230000001_foundation.sql',
       '20261230000002_import_tracking.sql',
       '20261231195115_name_only_session_claims_grants.sql',
+      '20270102000000_profile_analytics_rpc.sql',
     ]);
   });
 

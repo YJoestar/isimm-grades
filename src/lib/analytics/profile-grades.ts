@@ -2,15 +2,18 @@ import 'server-only';
 
 import { createServiceRoleClient } from '@/lib/supabase/admin';
 
-export type GradeKind = 'numeric' | 'absence' | 'pending' | 'unavailable' | 'other';
+export type GradeKind = 'numeric' | 'absence' | 'blank' | 'dash' | 'pending' | 'unavailable' | 'other';
 
 export interface ProfileGradeRecord {
   id: string;
   documentTitle: string;
+  subject: string;
+  assessment: string;
+  dateRaw: string | null;
+  dateValue: string | null;
   gradeLabel: string;
   gradeValue: number | null;
   kind: GradeKind;
-  reviewStatus: string;
 }
 
 export interface ProfileGradesDashboardData {
@@ -18,43 +21,31 @@ export interface ProfileGradesDashboardData {
   candidateId: string;
   totalRecords: number;
   numericCount: number;
-  average: number | null;
-  median: number | null;
-  highest: number | null;
-  lowest: number | null;
-  passCount: number;
-  failCount: number;
   absenceCount: number;
+  blankCount: number;
+  dashCount: number;
+  otherCount: number;
+  subjects: string[];
   records: ProfileGradeRecord[];
-}
-
-function median(values: number[]): number | null {
-  if (values.length === 0) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
 }
 
 function kindOf(raw: string, valueKind: string | null, decimal: number | null): GradeKind {
   if (valueKind === 'numeric' && typeof decimal === 'number') return 'numeric';
   if (valueKind === 'absence') return 'absence';
   const t = raw.trim().toUpperCase();
-  if (t === 'ABS' || t === 'ABSENT') return 'absence';
+  if (t === 'ABS' || t === 'ABSENT' || t === 'AB.') return 'absence';
+  if (t === '') return 'blank';
+  if (t === '-' || t === '–' || t === '—' || t === '×') return 'dash';
   if (t === 'DISP' || t === 'DISPENSE' || t === 'DISPENSÉ') return 'pending';
-  if (t === '' || t === '-') return 'unavailable';
   if (typeof decimal === 'number') return 'numeric';
   return 'other';
 }
 
 export async function getProfileGradesDashboard(candidateId: string): Promise<ProfileGradesDashboardData> {
   const empty: ProfileGradesDashboardData = {
-    status: 'unavailable', candidateId, totalRecords: 0, numericCount: 0,
-    average: null, median: null, highest: null, lowest: null,
-    passCount: 0, failCount: 0, absenceCount: 0, records: [],
+    status: 'unavailable', candidateId, totalRecords: 0,
+    numericCount: 0, absenceCount: 0, blankCount: 0, dashCount: 0, otherCount: 0,
+    subjects: [], records: [],
   };
 
   const admin = createServiceRoleClient();
@@ -64,31 +55,37 @@ export async function getProfileGradesDashboard(candidateId: string): Promise<Pr
     .from('student_name_candidate_records')
     .select('grade_record_id, link_status')
     .eq('candidate_id', candidateId)
-    .limit(200);
+    .limit(2000);
   if (linksError || !links) return empty;
 
   const ids = links.map((l) => l.grade_record_id).filter((id): id is string => typeof id === 'string');
-  if (ids.length === 0) {
-    return { ...empty, status: 'ready' };
-  }
+  if (ids.length === 0) return { ...empty, status: 'ready' };
 
   const { data: grades, error: gradesError } = await admin
     .from('grade_records')
-    .select('id, grade_decimal, grade_raw_text, grade_value_kind, review_status, page_number, source_row_number, document_version_id')
+    .select('id, grade_decimal, grade_raw_text, grade_value_kind, page_number, source_row_number, document_version_id')
     .in('id', ids)
-    .limit(200);
+    .limit(2000);
   if (gradesError || !grades) return empty;
 
   const versionIds = [...new Set(grades.map((g) => g.document_version_id).filter((v): v is string => typeof v === 'string'))];
-  const versionsById = new Map<string, { document_id: string }>();
+  const versionsById = new Map<string, { document_id: string; metadata: { subject_raw_text: string | null; date_raw_text: string | null; parsed_date: string | null } | null }>();
   if (versionIds.length > 0) {
     const { data: versions } = await admin
       .from('document_versions')
       .select('id, document_id')
       .in('id', versionIds);
+    const metadata = await admin
+      .from('document_metadata')
+      .select('document_version_id, subject_raw_text, date_raw_text, parsed_date')
+      .in('document_version_id', versionIds);
+    const metaById = new Map((metadata.data ?? []).map((m) => [m.document_version_id, m]));
     for (const v of versions ?? []) {
       if (v && typeof v.id === 'string' && typeof v.document_id === 'string') {
-        versionsById.set(v.id, { document_id: v.document_id });
+        versionsById.set(v.id, {
+          document_id: v.document_id,
+          metadata: metaById.get(v.id) ?? null,
+        });
       }
     }
   }
@@ -107,38 +104,39 @@ export async function getProfileGradesDashboard(candidateId: string): Promise<Pr
 
   const records: ProfileGradeRecord[] = grades.map((g) => {
     const version = typeof g.document_version_id === 'string' ? versionsById.get(g.document_version_id) : undefined;
-    const documentTitle = version ? (docsById.get(version.document_id) ?? 'Document') : 'Document';
+    const meta = version?.metadata;
     const decimal = typeof g.grade_decimal === 'number' ? g.grade_decimal : null;
     const raw = String(g.grade_raw_text ?? '');
-    const kind = kindOf(raw, typeof g.grade_value_kind === 'string' ? g.grade_value_kind : null, decimal);
     return {
       id: String(g.id),
-      documentTitle,
+      documentTitle: version ? (docsById.get(version.document_id) ?? 'Document') : 'Document',
+      subject: meta?.subject_raw_text ?? '—',
+      assessment: '—',
+      dateRaw: meta?.date_raw_text ?? null,
+      dateValue: meta?.parsed_date ?? null,
       gradeLabel: raw || (decimal !== null ? String(decimal) : '—'),
       gradeValue: decimal,
-      kind,
-      reviewStatus: String(g.review_status ?? ''),
+      kind: kindOf(raw, typeof g.grade_value_kind === 'string' ? g.grade_value_kind : null, decimal),
     };
-  }).sort((a, b) => a.documentTitle.localeCompare(b.documentTitle, undefined, { sensitivity: 'base' }));
+  }).sort((a, b) => {
+    const dateOrder = (a.dateValue ?? '9999') .localeCompare(b.dateValue ?? '9999');
+    if (dateOrder !== 0) return dateOrder;
+    return a.documentTitle.localeCompare(b.documentTitle);
+  });
 
   const numeric = records.map((r) => r.gradeValue).filter((v): v is number => typeof v === 'number');
-  const avg = numeric.length ? round2(numeric.reduce((s, v) => s + v, 0) / numeric.length) : null;
-  const passCount = numeric.filter((v) => v >= 10).length;
-  const failCount = numeric.filter((v) => v < 10).length;
-  const absenceCount = records.filter((r) => r.kind === 'absence').length;
+  const subjects = [...new Set(records.map((r) => r.subject).filter((s) => s && s !== '—'))].sort((a, b) => a.localeCompare(b));
 
   return {
     status: 'ready',
     candidateId,
     totalRecords: records.length,
     numericCount: numeric.length,
-    average: avg,
-    median: median(numeric),
-    highest: numeric.length ? Math.max(...numeric) : null,
-    lowest: numeric.length ? Math.min(...numeric) : null,
-    passCount,
-    failCount,
-    absenceCount,
+    absenceCount: records.filter((r) => r.kind === 'absence').length,
+    blankCount: records.filter((r) => r.kind === 'blank').length,
+    dashCount: records.filter((r) => r.kind === 'dash').length,
+    otherCount: records.filter((r) => !['numeric', 'absence', 'blank', 'dash'].includes(r.kind)).length,
+    subjects,
     records,
   };
 }

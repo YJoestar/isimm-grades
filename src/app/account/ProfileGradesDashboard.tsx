@@ -6,56 +6,66 @@ import styles from './profile-grades-dashboard.module.css';
 
 const copy = {
   en: {
-    eyebrow: 'MY GRADES',
-    heading: 'Grade dashboard',
-    intro: 'A personal overview of grade records linked to your selected name. This is not an official transcript and the name link is not verified by ISIMM.',
-    unavailable: 'Grade statistics are temporarily unavailable.',
-    empty: 'No grade records are linked to this selected name yet.',
-    total: 'Linked records',
-    numeric: 'Numeric grades',
-    average: 'Average',
-    median: 'Median',
-    highest: 'Highest',
-    lowest: 'Lowest',
-    pass: 'Pass (>= 10)',
-    fail: 'Below 10',
+    eyebrow: 'MY RECORDS',
+    heading: 'Record overview',
+    intro: 'A personal overview of published records linked to your selected name. This is not an official transcript and the name link is not verified by ISIMM.',
+    unavailable: 'Record statistics are temporarily unavailable.',
+    empty: 'No records are linked to this selected name yet.',
+    total: 'Published records',
+    numeric: 'Numeric marks',
     absence: 'Absences',
-    records: 'Records by document',
+    blank: 'Blank cells',
+    dash: 'Dash values',
+    other: 'Other notations',
+    subjects: 'Subjects represented',
+    timeline: 'Numeric marks over time',
+    noTimeline: 'No dated numeric marks to plot yet.',
+    noTrend: 'A trend needs at least three comparable dated marks; none is available here.',
+    mark: 'Mark',
+    subject: 'Subject',
     document: 'Document',
+    assessment: 'Assessment',
+    date: 'Date',
     grade: 'Grade',
-    status: 'Type',
+    type: 'Type',
     numericKind: 'Numeric',
     absenceKind: 'Absence',
+    blankKind: 'Blank',
+    dashKind: 'Dash',
     pendingKind: 'Pending',
     unavailableKind: 'Unavailable',
     otherKind: 'Other',
-    outOf: '/20',
   },
   fr: {
-    eyebrow: 'MES NOTES',
-    heading: 'Tableau de bord des notes',
-    intro: "Aperçu personnel des notes liées au nom sélectionné. Ce n'est pas un relevé officiel et le lien de nom n'est pas vérifié par l'ISIMM.",
-    unavailable: 'Les statistiques de notes sont temporairement indisponibles.',
-    empty: "Aucune note n'est encore liée à ce nom sélectionné.",
-    total: 'Enregistrements liés',
+    eyebrow: 'MES RELEVÉS',
+    heading: 'Aperçu des relevés',
+    intro: "Aperçu personnel des relevés publiés liés au nom sélectionné. Ce n'est pas un relevé officiel et le lien de nom n'est pas vérifié par l'ISIMM.",
+    unavailable: 'Les statistiques de relevés sont temporairement indisponibles.',
+    empty: "Aucun relevé n'est encore lié à ce nom sélectionné.",
+    total: 'Relevés publiés',
     numeric: 'Notes numériques',
-    average: 'Moyenne',
-    median: 'Médiane',
-    highest: 'Maximum',
-    lowest: 'Minimum',
-    pass: 'Validé (>= 10)',
-    fail: 'En dessous de 10',
     absence: 'Absences',
-    records: 'Détails par document',
+    blank: 'Cellules vides',
+    dash: 'Valeurs tiret',
+    other: 'Autres notations',
+    subjects: 'Matières représentées',
+    timeline: 'Notes numériques dans le temps',
+    noTimeline: 'Aucune note numérique datée à tracer pour l’instant.',
+    noTrend: "Une évolution nécessite au moins trois notes numériques comparables datées ; aucune n'est disponible ici.",
+    mark: 'Note',
+    subject: 'Matière',
     document: 'Document',
+    assessment: 'Évaluation',
+    date: 'Date',
     grade: 'Note',
-    status: 'Type',
+    type: 'Type',
     numericKind: 'Numérique',
     absenceKind: 'Absence',
+    blankKind: 'Vide',
+    dashKind: 'Tiret',
     pendingKind: 'En attente',
     unavailableKind: 'Indisponible',
     otherKind: 'Autre',
-    outOf: '/20',
   },
 } as const;
 
@@ -64,17 +74,19 @@ function fmt(value: number | null): string {
   return new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value);
 }
 
-function kindLabel(kind: ProfileGradeRecordKind, t: (typeof copy)['en'] | (typeof copy)['fr']): string {
+function kindLabel(kind: ProfileGradesDashboardData['records'][number]['kind'], t: Copy): string {
   switch (kind) {
     case 'numeric': return t.numericKind;
     case 'absence': return t.absenceKind;
+    case 'blank': return t.blankKind;
+    case 'dash': return t.dashKind;
     case 'pending': return t.pendingKind;
     case 'unavailable': return t.unavailableKind;
     default: return t.otherKind;
   }
 }
 
-type ProfileGradeRecordKind = ProfileGradesDashboardData['records'][number]['kind'];
+type Copy = (typeof copy)['en'] | (typeof copy)['fr'];
 
 export function ProfileGradesDashboard({ data }: { data: ProfileGradesDashboardData }) {
   const { locale } = useSettings();
@@ -82,32 +94,30 @@ export function ProfileGradesDashboard({ data }: { data: ProfileGradesDashboardD
 
   if (data.status !== 'ready') {
     return (
-      <section className={styles.panel} aria-labelledby="grades-dashboard-heading">
+      <section className={styles.panel} aria-labelledby="records-overview-heading">
         <p className={styles.eyebrow}>{t.eyebrow}</p>
-        <h2 id="grades-dashboard-heading" className={styles.heading}>{t.heading}</h2>
+        <h2 id="records-overview-heading" className={styles.heading}>{t.heading}</h2>
         <p className={styles.muted}>{t.unavailable}</p>
       </section>
     );
   }
 
-  const stats: Array<{ label: string; value: string; tone?: 'good' | 'warn' | 'neutral' }> = [
-    { label: t.total, value: String(data.totalRecords), tone: 'neutral' },
-    { label: t.numeric, value: String(data.numericCount), tone: 'neutral' },
-    { label: t.average, value: fmt(data.average), tone: data.average !== null && data.average >= 10 ? 'good' : data.average !== null ? 'warn' : 'neutral' },
-    { label: t.median, value: fmt(data.median), tone: 'neutral' },
-    { label: t.highest, value: fmt(data.highest), tone: 'good' },
-    { label: t.lowest, value: fmt(data.lowest), tone: data.lowest !== null && data.lowest < 10 ? 'warn' : 'neutral' },
-    { label: t.pass, value: String(data.passCount), tone: 'good' },
-    { label: t.fail, value: String(data.failCount), tone: data.failCount > 0 ? 'warn' : 'neutral' },
-    { label: t.absence, value: String(data.absenceCount), tone: data.absenceCount > 0 ? 'warn' : 'neutral' },
+  const stats: Array<{ label: string; value: string; sub?: string }> = [
+    { label: t.total, value: String(data.totalRecords) },
+    { label: t.numeric, value: String(data.numericCount) },
+    { label: t.absence, value: String(data.absenceCount) },
+    { label: t.blank, value: String(data.blankCount) },
+    { label: t.dash, value: String(data.dashCount) },
+    { label: t.other, value: String(data.otherCount) },
+    { label: t.subjects, value: String(data.subjects.length) },
   ];
 
   return (
-    <section className={styles.panel} aria-labelledby="grades-dashboard-heading">
+    <section className={styles.panel} aria-labelledby="records-overview-heading">
       <div className={styles.header}>
         <div>
           <p className={styles.eyebrow}>{t.eyebrow}</p>
-          <h2 id="grades-dashboard-heading" className={styles.heading}>{t.heading}</h2>
+          <h2 id="records-overview-heading" className={styles.heading}>{t.heading}</h2>
         </div>
         <p className={styles.intro}>{t.intro}</p>
       </div>
@@ -118,41 +128,47 @@ export function ProfileGradesDashboard({ data }: { data: ProfileGradesDashboardD
         <>
           <div className={styles.stats} aria-label={t.heading}>
             {stats.map((s) => (
-              <div key={s.label} className={styles.stat} data-tone={s.tone ?? 'neutral'}>
+              <div key={s.label} className={styles.stat}>
                 <span className={styles.statLabel}>{s.label}</span>
-                <strong className={styles.statValue}>
-                  {s.value}
-                  {(s.label === t.average || s.label === t.median || s.label === t.highest || s.label === t.lowest) && s.value !== '—' ? (
-                    <span className={styles.outOf}>{t.outOf}</span>
-                  ) : null}
-                </strong>
+                <strong className={styles.statValue}>{s.value}</strong>
               </div>
             ))}
           </div>
 
+          <div className={styles.timelineSection}>
+            <h3 className={styles.subheading}>{t.timeline}</h3>
+            {data.records.filter((r) => r.kind === 'numeric' && r.dateValue).length < 2 ? (
+              <p className={styles.muted}>{data.records.some((r) => r.kind === 'numeric' && r.dateValue) ? t.noTrend : t.noTimeline}</p>
+            ) : (
+              <Timeline records={data.records} t={t} />
+            )}
+          </div>
+
           <div className={styles.recordsBlock}>
-            <h3 className={styles.subheading}>{t.records}</h3>
+            <h3 className={styles.subheading}>{t.document}</h3>
             <div className={styles.tableWrap}>
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th>{t.document}</th>
+                    <th>{t.subject}</th>
+                    <th>{t.assessment}</th>
+                    <th>{t.date}</th>
                     <th>{t.grade}</th>
-                    <th>{t.status}</th>
+                    <th>{t.type}</th>
+                    <th>{t.document}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.records.map((r) => (
                     <tr key={r.id}>
+                      <td>{r.subject}</td>
+                      <td>{r.assessment}</td>
+                      <td>{r.dateRaw ?? '—'}</td>
+                      <td>
+                        <span className={styles.gradeValue} data-kind={r.kind}>{r.gradeLabel}</span>
+                      </td>
+                      <td><span className={styles.kind} data-kind={r.kind}>{kindLabel(r.kind, t)}</span></td>
                       <td className={styles.docCell}>{r.documentTitle}</td>
-                      <td>
-                        <span className={styles.gradeValue} data-kind={r.kind}>
-                          {r.gradeLabel}
-                        </span>
-                      </td>
-                      <td>
-                        <span className={styles.kind} data-kind={r.kind}>{kindLabel(r.kind, t)}</span>
-                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -162,5 +178,52 @@ export function ProfileGradesDashboard({ data }: { data: ProfileGradesDashboardD
         </>
       )}
     </section>
+  );
+}
+
+function Timeline({ records, t }: { records: ProfileGradesDashboardData['records']; t: Copy }) {
+  const numeric = records.filter((r) => r.kind === 'numeric' && r.dateValue).sort((a, b) => (a.dateValue ?? '').localeCompare(b.dateValue ?? ''));
+  if (numeric.length < 2) return null;
+
+  const width = 600;
+  const height = 220;
+  const padX = 36;
+  const padTop = 28;
+  const padBottom = 40;
+  const min = Math.min(...numeric.map((r) => r.gradeValue as number));
+  const max = Math.max(...numeric.map((r) => r.gradeValue as number));
+  const span = Math.max(1, max - min);
+  const stepX = numeric.length > 1 ? (width - padX * 2) / (numeric.length - 1) : 0;
+  const yFor = (v: number) => padTop + (1 - (v - min) / span) * (height - padTop - padBottom);
+
+  return (
+    <div className={styles.timelineWrap}>
+      <svg
+        className={styles.timelineSvg}
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label={`${t.timeline}: ${numeric.length} numeric marks`}
+      >
+        <line x1={padX} y1={padTop} x2={padX} y2={height - padBottom} className={styles.axis} />
+        <line x1={padX} y1={height - padBottom} x2={width - padX} y2={height - padBottom} className={styles.axis} />
+        <text x={padX} y={padTop - 8} className={styles.axisText}>{fmt(max)}</text>
+        <text x={padX} y={height - padBottom + 16} className={styles.axisText}>{fmt(min)}</text>
+        <polyline
+          points={numeric.map((r, i) => `${padX + i * stepX},${yFor(r.gradeValue as number)}`).join(' ')}
+          className={styles.line}
+        />
+        {numeric.map((r, i) => (
+          <circle
+            key={r.id}
+            cx={padX + i * stepX}
+            cy={yFor(r.gradeValue as number)}
+            r={4}
+            className={styles.point}
+          >
+            <title>{`${r.subject} — ${r.gradeLabel} — ${r.dateValue}`}</title>
+          </circle>
+        ))}
+      </svg>
+    </div>
   );
 }

@@ -167,6 +167,47 @@
   color: #a4532a;
 }
 
+.timelineSection {
+  margin: 1.25rem 0 1rem;
+}
+
+.timelineWrap {
+  overflow-x: auto;
+  border: 1px solid var(--mark-rule);
+  background: var(--mark-canvas);
+  padding: 0.75rem;
+}
+
+.timelineSvg {
+  display: block;
+  width: 100%;
+  min-width: 320px;
+  height: auto;
+}
+
+.axis {
+  stroke: var(--mark-rule);
+  stroke-width: 1;
+}
+
+.axisText {
+  fill: var(--mark-ink-muted);
+  font-size: 10px;
+  font-family: var(--mark-font-mono, monospace);
+}
+
+.line {
+  fill: none;
+  stroke: var(--mark-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.point {
+  fill: var(--mark-ink);
+}
+
 @media (max-width: 700px) {
   .panel {
     padding: 1rem;
