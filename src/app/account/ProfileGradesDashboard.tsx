@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useSettings } from '@/components/SettingsProvider';
 import type { ProfileGradesDashboardData } from '@/lib/analytics/profile-grades';
 import styles from './profile-grades-dashboard.module.css';
@@ -23,6 +24,7 @@ const copy = {
     noTrend: 'A trend needs at least three comparable dated marks; none is available here.',
     mark: 'Mark',
     subject: 'Subject',
+    all: 'All assessments',
     document: 'Document',
     assessment: 'Assessment',
     date: 'Date',
@@ -54,6 +56,7 @@ const copy = {
     noTrend: "Une évolution nécessite au moins trois notes numériques comparables datées ; aucune n'est disponible ici.",
     mark: 'Note',
     subject: 'Matière',
+    all: 'Toutes les évaluations',
     document: 'Document',
     assessment: 'Évaluation',
     date: 'Date',
@@ -91,6 +94,10 @@ type Copy = (typeof copy)['en'] | (typeof copy)['fr'];
 export function ProfileGradesDashboard({ data }: { data: ProfileGradesDashboardData }) {
   const { locale } = useSettings();
   const t = copy[locale];
+  const [assessmentFilter, setAssessmentFilter] = useState('all');
+
+  const assessments = [...new Set(data.records.map((r) => r.assessment).filter((a) => a && a !== '—'))].sort((a, b) => a.localeCompare(b));
+  const filtered = assessmentFilter === 'all' ? data.records : data.records.filter((r) => r.assessment === assessmentFilter);
 
   if (data.status !== 'ready') {
     return (
@@ -136,13 +143,30 @@ export function ProfileGradesDashboard({ data }: { data: ProfileGradesDashboardD
           </div>
 
           <div className={styles.timelineSection}>
-            <h3 className={styles.subheading}>{t.timeline}</h3>
-            {data.records.filter((r) => r.kind === 'numeric').length === 0 ? (
+            <div className={styles.timelineHeader}>
+              <h3 className={styles.subheading}>{t.timeline}</h3>
+              {assessments.length > 0 && (
+                <label className={styles.filterLabel}>
+                  {t.assessment}:
+                  <select
+                    className={styles.filterSelect}
+                    value={assessmentFilter}
+                    onChange={(e) => setAssessmentFilter(e.target.value)}
+                  >
+                    <option value="all">{t.all}</option>
+                    {assessments.map((a) => (
+                      <option key={a} value={a}>{a}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+            {filtered.filter((r) => r.kind === 'numeric').length === 0 ? (
               <p className={styles.muted}>{t.noTimeline}</p>
-            ) : data.records.filter((r) => r.kind === 'numeric').length === 1 ? (
+            ) : filtered.filter((r) => r.kind === 'numeric').length === 1 ? (
               <p className={styles.muted}>{t.noTrend}</p>
             ) : (
-              <Timeline records={data.records} t={t} />
+              <Timeline records={filtered} t={t} />
             )}
           </div>
 
@@ -161,7 +185,7 @@ export function ProfileGradesDashboard({ data }: { data: ProfileGradesDashboardD
                   </tr>
                 </thead>
                 <tbody>
-                  {data.records.map((r) => (
+                  {filtered.map((r) => (
                     <tr key={r.id}>
                       <td>{r.subject}</td>
                       <td>{r.assessment}</td>

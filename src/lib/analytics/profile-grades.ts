@@ -69,7 +69,7 @@ export async function getProfileGradesDashboard(candidateId: string): Promise<Pr
   if (gradesError || !grades) return empty;
 
   const versionIds = [...new Set(grades.map((g) => g.document_version_id).filter((v): v is string => typeof v === 'string'))];
-  const versionsById = new Map<string, { document_id: string; metadata: { subject_raw_text: string | null; date_raw_text: string | null; parsed_date: string | null } | null }>();
+  const versionsById = new Map<string, { document_id: string; metadata: { subject_raw_text: string | null; assessment_raw_label: string | null; date_raw_text: string | null; parsed_date: string | null } | null }>();
   if (versionIds.length > 0) {
     const { data: versions } = await admin
       .from('document_versions')
@@ -77,7 +77,7 @@ export async function getProfileGradesDashboard(candidateId: string): Promise<Pr
       .in('id', versionIds);
     const metadata = await admin
       .from('document_metadata')
-      .select('document_version_id, subject_raw_text, date_raw_text, parsed_date')
+      .select('document_version_id, subject_raw_text, assessment_raw_label, date_raw_text, parsed_date')
       .in('document_version_id', versionIds);
     const metaById = new Map((metadata.data ?? []).map((m) => [m.document_version_id, m]));
     for (const v of versions ?? []) {
@@ -111,7 +111,7 @@ export async function getProfileGradesDashboard(candidateId: string): Promise<Pr
       id: String(g.id),
       documentTitle: version ? (docsById.get(version.document_id) ?? 'Document') : 'Document',
       subject: meta?.subject_raw_text ?? '—',
-      assessment: '—',
+      assessment: meta?.assessment_raw_label ?? '—',
       dateRaw: meta?.date_raw_text ?? null,
       dateValue: meta?.parsed_date ?? null,
       gradeLabel: raw || (decimal !== null ? String(decimal) : '—'),

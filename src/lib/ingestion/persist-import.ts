@@ -382,12 +382,15 @@ export async function persistImport(
         assessment_raw_label: asString(meta.assessment_raw),
         teacher_raw_text: asString(meta.teacher_raw),
         date_raw_text: asString(meta.date_raw),
+        parsed_date: asString(meta.date_parsed),
         pdf_declared_semester: asString(meta.semester_declared),
         metadata_status: metadataStatus,
         provenance: {
           source: 'local_archive',
           relative_path: file.relative_path,
           source_filename: file.source_filename,
+          date_precision: meta.date_precision ?? 'unknown',
+          date_parse_status: meta.date_parse_status ?? 'unknown',
         },
       }, { onConflict: 'document_version_id' });
       if (me) result.errors.push(`document_metadata ${file.source_filename}: ${me.message}`);

@@ -133,6 +133,35 @@ def classify_document(pages_text: list[str]) -> DocumentClassification:
     )
 
 
+def _parse_pdf_date(raw: str) -> tuple[str | None, str, str]:
+    """Parse a PDF-declared date with a documented day-first rule.
+
+    Returns (iso_date, precision, status). Ambiguous or impossible values are
+    not guessed: precision is 'unknown' and status 'ambiguous'/'invalid'.
+    """
+    import datetime as _dt
+    import re as _re
+
+    value = raw.strip()
+    if not value or "#" in value:
+        return None, "unknown", "placeholder" if "#" in value else "missing"
+    patterns = [
+        (_re.compile(r"(\d{4})-(\d{2})-(\d{2})"), "%Y-%m-%d", "day"),
+        (_re.compile(r"(\d{1,2})[/.](\d{1,2})[/.](\d{4})"), "%d/%m/%Y", "day"),
+        (_re.compile(r"(\d{1,2})[/-](\d{1,2})[/-](\d{4})"), "%d/%m/%Y", "day"),
+    ]
+    for pattern, fmt, precision in patterns:
+        match = pattern.search(value)
+        if not match:
+            continue
+        try:
+            parsed = _dt.datetime.strptime(match.group(0).replace(".", "/"), fmt)
+        except ValueError:
+            return None, "unknown", "invalid"
+        return parsed.date().isoformat(), precision, "parsed"
+    return None, "unknown", "ambiguous"
+
+
 def extract_document_metadata(
     pages_text: list[str],
     classification: DocumentClassification,
@@ -161,10 +190,10 @@ def extract_document_metadata(
         # Split a trailing assessment token (DS/TP/OR/Examen/CC/contrôle) off the subject.
         assessment_in_line = detect_field(
             subject_line,
-            [r"\b(DS\d*|TD\d*|OR\d*|TP\d*|Examen|CC|Contr\u00f4le|Contrat)\b$"],
+            [r"(DS\d*|TP\d*|OR\d*|Examen|CC|Contr\u00f4le|Contrat)\s*$"],
         )
         subject_clean = re.sub(
-            r"\s+\b(DS\d*|TD\d*|OR\d*|TP\d*|Examen|CC|Contr\u00f4le|Contrat)\b\s*$",
+            r"\s*(DS\d*|TP\d*|OR\d*|Examen|CC|Contr\u00f4le|Contrat)\s*$",
             "",
             subject_line,
         ).strip()
@@ -189,12 +218,23 @@ def extract_document_metadata(
     if teacher:
         metadata["teacher_raw"] = teacher
 
-    date_raw = detect_field(
+    # PDF-declared date: capture only the date token, never trailing teacher text.
+    date_line = detect_field(
         combined,
-        [r"date\s*[:\-]\s*([^\n]+)", r"(\d{1,2}[/-]\d{1,2}[/-]\d{4})"],
+        [r"date\s*[:\-]?\s*([^\n]*)", r"date de l'?examen\s*[:\-]?\s*([^\n]*)"],
     )
-    if date_raw and "#" not in date_raw:
-        metadata["date_raw"] = date_raw
+    if date_line:
+        date_match = re.search(
+            r"(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2})",
+            date_line,
+        )
+        if date_match:
+            date_raw = date_match.group(1)
+            metadata["date_raw"] = date_raw
+            parsed, precision, status = _parse_pdf_date(date_raw)
+            metadata["date_parsed"] = parsed
+            metadata["date_precision"] = precision
+            metadata["date_parse_status"] = status
 
     semester = detect_field(
         combined,

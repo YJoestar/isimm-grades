@@ -208,6 +208,31 @@
   fill: var(--mark-ink);
 }
 
+.timelineHeader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+}
+
+.filterLabel {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--mark-ink-muted);
+}
+
+.filterSelect {
+  font: inherit;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--mark-rule);
+  background: var(--mark-surface);
+  color: var(--mark-ink);
+}
+
 @media (max-width: 700px) {
   .panel {
     padding: 1rem;
